@@ -1,5 +1,6 @@
 <!doctype html><html><head>
-<meta name="robots" content="noindex, nofollow, noarchive"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="robots" content="noindex, nofollow, noarchive"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="../parent-pin.js"></script>
+</head><body>
 <title>かんじトレーニング</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -520,7 +521,7 @@ function home(){
   <footer class="muted" style="text-align:center">
     <div><button class="muted sndtog" data-act="sound">おと：${S.sound?'ON（ピンポン）':'OFF'}</button></div>
     ${confirmReset?`<div class="confirm" style="justify-content:center">きろくを ぜんぶ けしますか？ <button class="btn ng" data-act="reset-yes" style="min-height:44px">けす</button><button class="btn line" data-act="reset-no" style="min-height:44px">やめる</button></div>`
-      :`<button class="muted" data-act="reset" style="text-decoration:underline;min-height:44px">きろくを けす</button>`}
+      :`<button class="muted" data-act="reset" style="text-decoration:underline;min-height:44px">きろくを けす 🔒</button>`}
     <p style="font-size:.72rem;margin-top:6px">書き順データ：KanjiVG（CC BY-SA 3.0）</p></footer>`;
 }
 
@@ -624,7 +625,7 @@ $app.addEventListener('click',e=>{
   else if(a==='kanji'){screen='kanji';render();}
   else if(a==='kstart'){const k=b.dataset.k;startSession(shuffle(itemsOf(curSet()).filter(x=>kanjiOf(x).includes(k)).map(x=>x.id)));}
   else if(a==='home'||a==='quit'){screen='home';sess=null;confirmReset=false;render();}
-  else if(a==='reset'){confirmReset=true;home();}
+  else if(a==='reset'){requireParentPin().then(ok=>{if(ok){confirmReset=true;home();}});}
   else if(a==='reset-no'){confirmReset=false;home();}
   else if(a==='reset-yes'){S=fresh();persist();confirmReset=false;home();}
   else if(a==='undo'&&pad)pad.undo();

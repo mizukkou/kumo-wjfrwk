@@ -34,7 +34,8 @@ td button.hand{font-size:14px}.o{color:var(--green)}.x{color:var(--gray)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row .btn{flex:1}
 .muted{color:var(--gray);font-size:12px}
 .bar{height:10px;background:var(--light);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
-</style></head><body><div id="app"></div>
+</style><script src="../parent-pin.js"></script>
+</head><body><div id="app"></div>
 <script>
 'use strict';
 /* ---- puzzle engine ---- */
@@ -303,7 +304,7 @@ function render(){
  } else if(view==='swap'){
   const r=RATE[rankIdx()]||0.5;
   h=head()+'<div class="card">🎬 動画 1pt＝1分<br>📱 アプリDL 100pt<br>🎁 ものを買う 1pt＝'+r+'円</div>'
-  +'<div class="card"><b>おうちの人と いっしょに</b><div class="row">'+[10,30,100].map(n=>'<button class="btn or" data-a="use" data-n="'+n+'"'+(S.pts<n?' disabled style="opacity:.4"':'')+'>'+(P&&P.confirm===n?'もう一度おす':n+'pt つかう')+'</button>').join('')+'</div></div><button class="btn sub wide" data-a="go" data-v="home">もどる</button>';
+  +'<div class="card"><b>おうちの人と いっしょに 🔒</b><div class="row">'+[10,30,100].map(n=>'<button class="btn or" data-a="use" data-n="'+n+'"'+(S.pts<n?' disabled style="opacity:.4"':'')+'>'+(P&&P.confirm===n?'もう一度おす':n+'pt つかう')+'</button>').join('')+'</div></div><button class="btn sub wide" data-a="go" data-v="home">もどる</button>';
  } else if(view==='log'){
   h=head()+'<div class="card">'+(S.log.length?S.log.map(l=>'<div>'+String(l.d).replace(/[<>&]/g,'')+'　'+String(l.t).replace(/[<>&]/g,'')+'　'+(Number(l.p)>0?'+':'')+Number(l.p)+'pt</div>').join(''):'まだ ないよ')+'</div><button class="btn sub wide" data-a="go" data-v="home">もどる</button>';
  } else if(view==='done'){
@@ -330,7 +331,7 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b) return;const a=b.dataset.a,i=+b.dataset.i;
  if(a==='start') return start(i);
  if(a==='go'){if('speechSynthesis' in window) speechSynthesis.cancel();if(P)P.confirm=null;view=b.dataset.v;render();window.scrollTo(0,0);return;}
- if(a==='use'){const n=+b.dataset.n;if(S.pts<n)return;if(!P)P={};if(P.confirm!==n){P.confirm=n;}else{P.confirm=null;S.pts-=n;S.log=[{d:today(),t:'つかった',p:-n},...S.log].slice(0,50);save();}render();return;}
+ if(a==='use'){const n=+b.dataset.n;if(S.pts<n)return;requireParentPin().then(ok=>{if(!ok)return;if(!P)P={};if(P.confirm!==n){P.confirm=n;}else{P.confirm=null;S.pts-=n;S.log=[{d:today(),t:'つかった',p:-n},...S.log].slice(0,50);save();}render();});return;}
  const Z=P.Z;
  if(a==='say'){const t=b.dataset.t;say(t==='q'?story(Z)+question(Z):clueText(Z,Z.clues[+t]));return;}
  if(a==='opt'){if(P.opts[i]===question(Z)){P.phase='solve';P.msg='';}else P.msg='「？」の ついた 大きい文を もう一回 読んでみよう。';}

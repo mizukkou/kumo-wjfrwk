@@ -117,6 +117,7 @@ input[type=number]{font-family:inherit; font-size:16px; width:100px; padding:6px
 :root[data-theme="dark"] .notice{background:#3A2C12; color:#FFE2B0}
 @media (prefers-reduced-motion: reduce){.wordcard.shake,.summit{animation:none}.pbar i{transition:none}}
 </style>
+<script src="../parent-pin.js"></script>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -362,7 +363,7 @@ function home(){
     RANKS.map(r=>'<tr><td style="color:'+r.color+';font-weight:900">'+r.name+'</td><td>'+r.th+'回</td><td>＋'+r.bonus+'分</td><td>'+(r.keep?'頂上 '+r.keep+'回':'なし')+'</td></tr>').join('')+
     '</table></div></details>';
 
-  h += '<details><summary>👪 おうちの人 用</summary><div class="inner">'+
+  h += '<details><summary onclick="return parentGateDetails(event)">👪 おうちの人 用 🔒</summary><div class="inner">'+
     '<h2>ごほうびの 設定</h2><div class="row">'+
     '<div><label class="f">1回 やりきったら 動画チケット（分）</label><input type="number" id="s_min" min="0" value="'+ST.settings.min+'"></div>'+
     '<div><label class="f">1回 やりきったら 山登り（歩）</label><input type="number" id="s_step" min="0" step="0.5" value="'+ST.settings.step+'"></div>'+
