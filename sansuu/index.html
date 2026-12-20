@@ -1,0 +1,2583 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="さんすう">
+<title>さんすうトレーニング</title>
+<style>
+:root{
+  --blue:#1F6FB5; --blue-dk:#175a94; --orange:#E8770E; --red:#D63B3B; --red-lt:#F3B8B8;
+  --ink:#2B2B2B; --gray:#8A93A0; --line:#D7DEE6; --light:#EEF4FB; --card:#ffffff;
+  --yellow:#FFF3C4; --yellow-dk:#C98F00; --green:#2E9E6B; --green-lt:#DFF3EA;
+  --bronze:#B5763A; --silver:#8E9BA8; --gold:#C98F00; --platinum:#4F6D8F;
+  --bg:#F5F7FA; --shadow:0 2px 8px rgba(30,50,80,0.08);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#EDEFF2; --gray:#9AA4B0; --line:#3A4048; --card:#20242A;
+    --light:#1B2A38; --bg:#14171B; --yellow:#4A3E10; --yellow-dk:#E6B800;
+    --green-lt:#123326; --shadow:0 2px 10px rgba(0,0,0,0.4);
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#EDEFF2; --gray:#9AA4B0; --line:#3A4048; --card:#20242A;
+  --light:#1B2A38; --bg:#14171B; --yellow:#4A3E10; --yellow-dk:#E6B800;
+  --green-lt:#123326; --shadow:0 2px 10px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDGothic",system-ui,-apple-system,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#app{max-width:640px; margin:0 auto; min-height:100%; padding:14px 14px calc(20px + env(safe-area-inset-bottom,0px));}
+h1,h2,h3{margin:0;}
+.header{
+  background:linear-gradient(135deg,var(--blue),var(--blue-dk)); color:#fff; border-radius:16px;
+  padding:16px 18px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+}
+.header .top-row{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.header h1{font-size:20px; font-weight:800;}
+.header .sub{font-size:12px; opacity:0.85; margin-top:2px;}
+.iconbtn{
+  background:rgba(255,255,255,0.18); border:none; color:#fff; border-radius:10px;
+  width:38px; height:38px; font-size:18px; display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+}
+.iconbtn:active{background:rgba(255,255,255,0.32);}
+.dash{display:flex; gap:8px; margin-top:12px;}
+.dash .pill{
+  flex:1; background:rgba(255,255,255,0.16); border-radius:12px; padding:8px 10px; text-align:center;
+}
+.dash .pill .v{font-size:18px; font-weight:800;}
+.dash .pill .l{font-size:10.5px; opacity:0.85;}
+.section{margin-top:16px;}
+.section-title{font-size:14px; font-weight:800; color:var(--ink); display:flex; align-items:center; gap:6px; margin-bottom:8px;}
+.section-title .bar{width:5px; height:16px; background:var(--orange); border-radius:2px;}
+.cards{display:grid; grid-template-columns:1fr; gap:10px;}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px;
+  box-shadow:var(--shadow); display:flex; align-items:center; gap:12px; cursor:pointer;
+}
+.card:active{transform:scale(0.98);}
+.card .emoji{font-size:30px; width:44px; text-align:center;}
+.card .body{flex:1;}
+.card .body .t{font-weight:800; font-size:16px;}
+.card .body .d{font-size:12px; color:var(--gray); margin-top:2px;}
+.card .arrow{color:var(--gray); font-size:20px;}
+.mountain-wrap{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; box-shadow:var(--shadow);}
+.mtn-row{display:flex; align-items:center; gap:14px;}
+.mtn-svg{width:110px; height:80px; flex:none;}
+.mtn-info{flex:1;}
+.mtn-info .rank{font-weight:800; font-size:15px;}
+.mtn-info .steps{font-size:12px; color:var(--gray); margin-top:2px;}
+.progressbar{height:10px; background:var(--light); border-radius:6px; overflow:hidden; margin-top:8px;}
+.progressbar > div{height:100%; background:linear-gradient(90deg,var(--green),#57c98c); transition:width .4s ease;}
+.btn{
+  border:none; border-radius:12px; padding:12px 16px; font-size:15px; font-weight:800; cursor:pointer;
+  background:var(--blue); color:#fff; box-shadow:var(--shadow);
+}
+.btn:active{transform:scale(0.97);}
+.btn.secondary{background:var(--light); color:var(--blue);}
+.btn.gray{background:var(--line); color:var(--ink);}
+.btn.green{background:var(--green);}
+.btn.orange{background:var(--orange);}
+.btn.wide{width:100%;}
+.btn:disabled{opacity:0.45; cursor:default;}
+.row{display:flex; gap:10px;}
+.overlay{
+  position:fixed; inset:0; background:rgba(20,25,35,0.5); display:flex; align-items:flex-end; justify-content:center;
+  z-index:50; padding:env(safe-area-inset-bottom,0px) 0 0 0;
+}
+.sheet{
+  background:var(--card); width:100%; max-width:640px; border-radius:20px 20px 0 0; padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -6px 24px rgba(0,0,0,0.2); max-height:85vh; overflow-y:auto;
+}
+.sheet h3{font-size:17px; margin-bottom:12px;}
+.len-options{display:flex; gap:10px; margin:14px 0;}
+.len-opt{
+  flex:1; border:2px solid var(--line); border-radius:12px; padding:14px 6px; text-align:center; cursor:pointer; background:var(--card);
+}
+.len-opt.sel{border-color:var(--blue); background:var(--light);}
+.len-opt .n{font-size:20px; font-weight:800; color:var(--blue);}
+.len-opt .l{font-size:11px; color:var(--gray); margin-top:2px;}
+.closebar{width:40px; height:4px; background:var(--line); border-radius:3px; margin:0 auto 12px;}
+
+/* session */
+.session-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+.session-top .name{font-weight:800; font-size:15px;}
+.session-top .count{font-size:13px; color:var(--gray);}
+.probar{height:8px; background:var(--light); border-radius:5px; overflow:hidden; margin-bottom:16px;}
+.probar>div{height:100%; background:var(--orange);}
+.problem-card{
+  background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 16px; box-shadow:var(--shadow); text-align:center;
+}
+.problem-main{font-size:30px; font-weight:800; letter-spacing:1px;}
+.problem-main .op{color:var(--orange); margin:0 8px;}
+.answer-fields{display:flex; gap:14px; justify-content:center; margin-top:18px; flex-wrap:wrap;}
+.afield{
+  min-width:74px; padding:10px 6px; border-radius:12px; border:2px solid var(--line); background:var(--light);
+  font-size:22px; font-weight:800; color:var(--ink); cursor:pointer;
+}
+.afield .lab{font-size:10.5px; color:var(--gray); font-weight:600; margin-bottom:2px;}
+.afield.active{border-color:var(--blue);}
+.afield .val{min-height:26px;}
+.keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px;}
+.keypad button{
+  padding:14px 0; font-size:20px; font-weight:800; border-radius:12px; border:none; background:var(--light); color:var(--ink);
+}
+.keypad button:active{background:var(--line);}
+.keypad button.del{background:var(--red-lt); color:#7a1f1f;}
+.numgrid{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px;}
+.parity-btns{display:flex; gap:16px; justify-content:center; margin-top:20px;}
+.parity-btn{flex:1; max-width:170px; padding:24px 10px; border-radius:14px; border:2px solid var(--line); background:var(--light); font-size:20px; font-weight:800; color:var(--ink);}
+.parity-btn.sel{border-color:var(--blue); background:var(--blue); color:#fff;}
+.numgrid.locked{opacity:0.6; pointer-events:none;}
+.numchip{
+  width:46px; height:46px; border-radius:50%; border:2px solid var(--line); background:var(--card);
+  font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; color:var(--ink);
+}
+.numchip.sel{background:var(--blue); border-color:var(--blue); color:#fff;}
+.feedback{margin-top:14px; border-radius:12px; padding:12px; font-weight:700; font-size:14px;}
+.feedback.ok{background:var(--green-lt); color:var(--green);}
+.feedback.ng{background:#F8DEDE; color:var(--red);}
+.feedback.retry{background:#FCE9CE; color:#9A5B00;}
+.feedback .sub{font-weight:500; font-size:12.5px; margin-top:4px; color:var(--ink);}
+.session-actions{margin-top:16px; display:flex; gap:10px; position:sticky; bottom:calc(12px + env(safe-area-inset-bottom,0px)); z-index:80;}
+
+/* summary */
+.summary-card{background:var(--card); border-radius:18px; padding:24px 18px; text-align:center; box-shadow:var(--shadow); border:1px solid var(--line);}
+.summary-card .big{font-size:42px; font-weight:800; color:var(--blue);}
+.reward-row{display:flex; gap:10px; margin-top:16px;}
+.reward-pill{flex:1; background:var(--light); border-radius:12px; padding:12px 6px;}
+.reward-pill .v{font-weight:800; font-size:16px; color:var(--orange);}
+.reward-pill .l{font-size:11px; color:var(--gray);}
+.summit-banner{
+  margin-top:16px; background:linear-gradient(135deg,var(--yellow-dk),#f0c04d); color:#432b00; border-radius:14px; padding:14px; font-weight:800;
+}
+.badge-banner{
+  margin-top:16px; background:linear-gradient(135deg,#7A5CC0,#a488e0); color:#fff; border-radius:14px; padding:14px; font-weight:800;
+}
+.streak-banner{
+  margin-top:16px; background:linear-gradient(135deg,#E8770E,#f4a23e); color:#fff; border-radius:14px; padding:14px; font-weight:800;
+}
+.badge-chip{
+  font-size:9.5px; font-weight:800; padding:2px 7px; border-radius:8px; background:linear-gradient(135deg,#7A5CC0,#a488e0); color:#fff; margin-left:6px; vertical-align:middle;
+}
+
+/* history */
+.hist-item{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+.hist-item .l .t{font-weight:700; font-size:13.5px;}
+.hist-item .l .d{font-size:11px; color:var(--gray);}
+.hist-item .r{text-align:right; font-size:13px; font-weight:800; color:var(--blue);}
+
+/* status card */
+.rank-track{display:flex; justify-content:space-between; margin:14px 0;}
+.rank-node{flex:1; text-align:center;}
+.rank-node .circ{
+  width:44px; height:44px; border-radius:50%; border:3px solid var(--line); margin:0 auto 6px; display:flex; align-items:center; justify-content:center;
+  font-weight:800; color:var(--gray); background:var(--card);
+}
+.rank-node.done .circ{border-color:var(--green); color:var(--green);}
+.rank-node.current .circ{border-color:var(--orange); color:var(--orange); box-shadow:0 0 0 4px var(--light);}
+.rank-node .name{font-size:11px; font-weight:700;}
+
+/* parent */
+.field{margin-bottom:12px;}
+.field label{font-size:12.5px; color:var(--gray); font-weight:700; display:block; margin-bottom:4px;}
+.field input, .field select{
+  width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--line); font-size:15px; background:var(--card); color:var(--ink);
+}
+.pinpad{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:280px; margin:16px auto 0;}
+.pinpad button{padding:16px 0; font-size:20px; border-radius:12px; border:none; background:var(--light); font-weight:800; color:var(--ink);}
+.pindots{display:flex; justify-content:center; gap:10px; margin:18px 0;}
+.pindots .d{width:14px; height:14px; border-radius:50%; border:2px solid var(--gray);}
+.pindots .d.on{background:var(--blue); border-color:var(--blue);}
+.custom-list-item{display:flex; justify-content:space-between; align-items:center; background:var(--light); border-radius:10px; padding:8px 12px; margin-bottom:6px; font-size:13.5px;}
+.custom-list-item button{background:none; border:none; color:var(--red); font-weight:800; font-size:13px;}
+.tabbar{display:flex; gap:6px; margin-bottom:14px; overflow-x:auto;}
+.tabbar button{flex:none; padding:8px 14px; border-radius:20px; border:1.5px solid var(--line); background:var(--card); font-weight:700; font-size:12.5px; color:var(--gray);}
+.tabbar button.on{background:var(--blue); border-color:var(--blue); color:#fff;}
+.muted{color:var(--gray); font-size:12px;}
+.backrow{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+.backrow .iconbtn{background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:var(--shadow);}
+.backrow h2{font-size:17px;}
+.footer-space{height:8px;}
+
+/* memo / scratchpad */
+#memoFab{
+  position:fixed; right:18px; bottom:calc(20px + env(safe-area-inset-bottom,0px)); z-index:60;
+  width:56px; height:56px; border-radius:50%; border:none; background:var(--orange); color:#fff;
+  font-size:24px; box-shadow:0 4px 14px rgba(0,0,0,0.25); display:none; align-items:center; justify-content:center;
+}
+#memoFab.show{display:flex;}
+#memoFab:active{transform:scale(0.94);}
+#memoPanel{
+  position:fixed; left:0; right:0; bottom:-100%; z-index:70; background:var(--card);
+  border-radius:20px 20px 0 0; box-shadow:0 -6px 24px rgba(0,0,0,0.25);
+  transition:bottom .22s ease; padding-bottom:env(safe-area-inset-bottom,0px);
+  display:flex; flex-direction:column; height:46vh; min-height:300px;
+}
+#memoPanel.open{bottom:0;}
+#memoToolbar{display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line);}
+#memoToolbar .memo-title{font-weight:800; font-size:13.5px; color:var(--ink); flex:1;}
+#memoToolbar button{
+  border:none; border-radius:10px; padding:9px 12px; font-size:13px; font-weight:700; background:var(--light); color:var(--ink);
+}
+#memoToolbar button.on{background:var(--blue); color:#fff;}
+#memoToolbar button.danger{color:var(--red);}
+#memoCanvasWrap{position:relative; flex:1; background:#fdfdfb; touch-action:none;}
+#memoCanvas{width:100%; height:100%; display:block; touch-action:none;}
+.memo-hint{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
+  color:#c3c8cf; font-size:14px; font-weight:700; pointer-events:none; padding:0 30px;
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ============ pure logic (generation & rewards) ============ */
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function gcd(a,b){while(b){[a,b]=[b,a%b];}return a;}
+function divisorsOf(n){const out=[];for(let d=1;d<=n;d++) if(n%d===0) out.push(d); return out;}
+
+const RANK_THRESH=[1,3,6,10,15,21];
+const RANK_NAMES=['ブロンズ','シルバー','ゴールド','プラチナ','ダイヤモンド','ダイヤモンドモア'];
+function rankIndex(summits){let idx=-1; for(let i=0;i<RANK_THRESH.length;i++) if(summits>=RANK_THRESH[i]) idx=i; return idx;}
+function rankName(summits){const i=rankIndex(summits); return i>=0?RANK_NAMES[i]:'ちょうせん中';}
+function bonusForSummit(summits,bonusByRank){const i=rankIndex(summits); return bonusByRank[Math.max(i,0)];}
+/* ---- ポイント交換レート（1ポイント＝何円。ランクが上がるほど おとく） ---- */
+function pointValueFor(summits){
+  const i=rankIndex(summits);
+  return i>=0 ? S.settings.pointValueByRank[i] : S.settings.pointValueChallenging;
+}
+
+function mulCategory(t,o,m){const carry=Math.floor((o*m)/10); const tens=t*m+carry;
+  if(carry===0 && tens<=9) return 'A'; if(carry>0 && tens<=9) return 'B'; return 'C';}
+function genMul(cat){
+  for(let i=0;i<500;i++){const t=randInt(1,9),o=randInt(1,9),m=randInt(2,9);
+    if(mulCategory(t,o,m)===cat) return {type:'mul',a:t*10+o,b:m,ans:(t*10+o)*m};}
+  const t=randInt(1,9),o=randInt(1,9),m=randInt(2,9);
+  return {type:'mul',a:t*10+o,b:m,ans:(t*10+o)*m};
+}
+function mulWeightsForStage(n){const s=Math.min(Math.floor(n/4),2);
+  return [{A:10,B:10,C:0},{A:2,B:10,C:8},{A:1,B:6,C:13}][s];}
+
+function genDivProblem(kind){
+  for(let i=0;i<500;i++){
+    const d=randInt(2,9);
+    if(kind==='noR2'||kind==='R2'){
+      const n=randInt(10,99); const r=n%d;
+      if(kind==='noR2' && r===0) return mk(n,d);
+      if(kind==='R2' && r!==0) return mk(n,d);
+    } else {
+      const n=randInt(100,999); const r=n%d;
+      if(kind==='noR3' && r===0) return mk(n,d);
+      if(kind==='R3' && r!==0) return mk(n,d);
+    }
+  }
+  const d=randInt(2,9), n=randInt(10,99); return mk(n,d);
+  function mk(n,d){return {type:'div',a:n,b:d,q:Math.floor(n/d),r:n%d};}
+}
+function divWeightsForStage(n){const s=Math.min(Math.floor(n/3),4);
+  return [
+    {noR2:20,R2:0,noR3:0,R3:0},
+    {noR2:14,R2:6,noR3:0,R3:0},
+    {noR2:6,R2:14,noR3:2,R3:2},
+    {noR2:0,R2:10,noR3:4,R3:6},
+    {noR2:0,R2:6,noR3:4,R3:10},
+  ][s];}
+function divHasRemainderField(w){return (w.R2+w.R3)>0;}
+
+function numRangeForStage(n){const s=Math.min(Math.floor(n/4),2);
+  return [{single:[6,30],pair:[6,24]},{single:[20,60],pair:[10,40]},{single:[40,100],pair:[20,80]}][s];}
+function genDivisorsProblem(range){const [lo,hi]=range; const n=randInt(lo,hi);
+  const nums=Array.from({length:n},(_,i)=>i+1); return {type:'divisors',n,nums,ans:divisorsOf(n)};}
+function genPair(range,minGcd){const [lo,hi]=range;
+  for(let i=0;i<500;i++){let a=randInt(lo,hi),b=randInt(lo,hi); if(a===b) continue; if(a>b)[a,b]=[b,a]; if(gcd(a,b)>=minGcd) return {a,b};}
+  return {a:lo,b:hi};}
+function genCommonProblem(range){const p=genPair(range,2); const da=divisorsOf(p.a); const set=new Set(divisorsOf(p.b));
+  const m=Math.min(p.a,p.b); const nums=Array.from({length:m},(_,i)=>i+1);
+  const common=da.filter(x=>set.has(x)); return {type:'common',a:p.a,b:p.b,nums,ans:common};}
+function genGcdProblem(range){const p=genPair(range,2); return {type:'gcd',a:p.a,b:p.b,ans:gcd(p.a,p.b)};}
+
+/* ---- 偶数と奇数 ---- */
+function evenOddRangeForStage(n){const s=Math.min(Math.floor(n/4),2);
+  return [[1,50],[50,500],[500,9999]][s];}
+function genParityPick(range){const [lo,hi]=range; const n=randInt(lo,hi);
+  return {type:'parity', n, ans:(n%2===0?'even':'odd')};}
+function genParitySelect(range){
+  const [lo,hi]=range;
+  const start = randInt(lo, Math.max(lo,hi-9));
+  const nums = Array.from({length:10}, (_,i)=>start+i);
+  const wantEven = Math.random()<0.5;
+  const ans = nums.filter(x => (x%2===0)===wantEven);
+  return {type:'paritySelect', nums, wantEven, ans};
+}
+
+/* ---- 倍数・公倍数・最小公倍数 ---- */
+function lcm(a,b){ return a*b/gcd(a,b); }
+function multiplesStageParams(n){const s=Math.min(Math.floor(n/4),2);
+  return [{limit:24,pairMax:9},{limit:36,pairMax:9},{limit:48,pairMax:12}][s];}
+function genMultiplesProblem(params){
+  const n = randInt(2, params.pairMax);
+  const nums = Array.from({length:params.limit}, (_,i)=>i+1);
+  const ans = nums.filter(x=>x%n===0);
+  return {type:'multiples', n, nums, ans};
+}
+function genCommonMultiplesProblem(params){
+  for(let tries=0; tries<500; tries++){
+    let a=randInt(2,params.pairMax), b=randInt(2,params.pairMax); if(a===b) continue;
+    const l = lcm(a,b);
+    const nums = Array.from({length:params.limit}, (_,i)=>i+1);
+    const ans = nums.filter(x=>x%a===0 && x%b===0);
+    if(ans.length>=2) return {type:'commonMultiples', a, b, nums, ans};
+  }
+  const nums = Array.from({length:params.limit}, (_,i)=>i+1);
+  return {type:'commonMultiples', a:2, b:3, nums, ans:nums.filter(x=>x%6===0)};
+}
+function genLcmProblem(params){
+  for(let tries=0;tries<500;tries++){
+    let a=randInt(2,params.pairMax), b=randInt(2,params.pairMax); if(a===b) continue;
+    const l = lcm(a,b);
+    if(l<=400) return {type:'lcm', a, b, ans:l};
+  }
+  return {type:'lcm', a:2, b:3, ans:6};
+}
+
+/* ---- 割り算と分数 ---- */
+function simplifyFrac(n,d){ const g=gcd(n,d); return {n:n/g, d:d/g}; }
+function divfracStageParams(n){ const s=Math.min(Math.floor(n/4),2);
+  return [{dMax:9,wholeMax:2},{dMax:9,wholeMax:4},{dMax:12,wholeMax:6}][s]; }
+function genDivToFrac(params){ const b=randInt(2,params.dMax); const a=randInt(1,b*3+1);
+  return {type:'divToFrac', a, b, ansN:a, ansD:b}; }
+function genImproperToMixed(params){ const d=randInt(2,params.dMax); const whole=randInt(1,params.wholeMax);
+  const numer=randInt(1,d-1); const a=whole*d+numer;
+  return {type:'improperToMixed', a, d, ansWhole:whole, ansN:numer, ansD:d}; }
+function genMixedToImproper(params){ const d=randInt(2,params.dMax); const whole=randInt(1,params.wholeMax);
+  const numer=randInt(1,d-1);
+  return {type:'mixedToImproper', whole, n:numer, d, ansN:whole*d+numer, ansD:d}; }
+
+/* ---- 分数と小数、整数の関係 ---- */
+const FRACDEC_DENOMS = [[2,4,5,10],[2,4,5,10,20,25,50],[2,4,5,8,10,20,25,50,100]];
+function fracdecStageParams(n){ const s=Math.min(Math.floor(n/4),2); return {dens:FRACDEC_DENOMS[s]}; }
+function genFracToDecimal(params){ const d=params.dens[randInt(0,params.dens.length-1)]; const n=randInt(1,d*2);
+  return {type:'fracToDecimal', n, d, ans:n/d}; }
+function genDecimalToFrac(params){ const d=params.dens[randInt(0,params.dens.length-1)]; const n=randInt(1,d*2);
+  const simp=simplifyFrac(n,d); return {type:'decimalToFrac', dec:n/d, n, d, ansN:simp.n, ansD:simp.d}; }
+function genFracSimplify(params){
+  for(let tries=0;tries<500;tries++){ const d0=randInt(2,12), n0=randInt(1,d0-1);
+    if(gcd(n0,d0)!==1) continue; const k=randInt(2,4);
+    return {type:'fracSimplify', n:n0*k, d:d0*k, ansN:n0, ansD:d0}; }
+  return {type:'fracSimplify', n:4, d:8, ansN:1, ansD:2};
+}
+
+/* ---- 分数のたし算・ひき算（異分母、通分） ---- */
+const FRACADDSUB_DENOMS = [[2,3,4,5,6],[2,3,4,5,6,8,9,10],[2,3,4,5,6,8,9,10,12,15]];
+function fracaddsubStageParams(n){ const s=Math.min(Math.floor(n/4),2); return {dens:FRACADDSUB_DENOMS[s]}; }
+function genFracAddSub(params){
+  const dens = params.dens;
+  for(let tries=0; tries<500; tries++){
+    const d1 = dens[randInt(0,dens.length-1)], d2 = dens[randInt(0,dens.length-1)];
+    if(d1===d2) continue; // 異分母にする
+    const n1 = randInt(1, d1-1), n2 = randInt(1, d2-1);
+    const L = lcm(d1,d2);
+    if(L>180) continue; // 5年生が手計算しやすい範囲にとどめる
+    const num1 = n1*(L/d1), num2 = n2*(L/d2);
+    const isAdd = Math.random()<0.6;
+    let resNum;
+    if(isAdd){ resNum = num1+num2; }
+    else { if(num1 <= num2) continue; resNum = num1-num2; }
+    const simp = simplifyFrac(resNum, L);
+    return {type:isAdd?'fracAdd':'fracSub', n1, d1, n2, d2, ansN:simp.n, ansD:simp.d};
+  }
+  return {type:'fracAdd', n1:1, d1:2, n2:1, d2:3, ansN:5, ansD:6};
+}
+
+/* ---- 平均 ---- */
+function avgStageParams(n){ const s=Math.min(Math.floor(n/4),2);
+  return [
+    {cnt:[3,4], lo:5,  hi:30, half:false, weights:{avgFind:6, avgTotal:4, avgMissing:0}},
+    {cnt:[4,5], lo:10, hi:60, half:false, weights:{avgFind:5, avgTotal:3, avgMissing:2}},
+    {cnt:[4,6], lo:10, hi:90, half:true,  weights:{avgFind:4, avgTotal:3, avgMissing:3}},
+  ][s]; }
+const AVG_CONTEXTS = [
+  {noun:'テストの点数', unit:'点', cntUnit:'回'},
+  {noun:'読んだページ数', unit:'ページ', cntUnit:'日間'},
+  {noun:'ボール投げの きょり', unit:'m', cntUnit:'回'},
+];
+function genAvgFind(params){
+  for(let tries=0; tries<1000; tries++){
+    const cnt = randInt(params.cnt[0], params.cnt[1]);
+    let m = randInt(params.lo, params.hi);
+    if(params.half && cnt%2===0 && Math.random()<0.4) m += 0.5;
+    const total = m*cnt;
+    if(!Number.isInteger(total)) continue;
+    const nums = [];
+    let sum = 0;
+    const lo = Math.max(1, Math.round(m*0.5)), hi = Math.round(m*1.5)+1;
+    for(let i=0;i<cnt-1;i++){ const v = randInt(lo,hi); nums.push(v); sum += v; }
+    const last = total - sum;
+    if(last < 1 || last > hi+5) continue;
+    nums.push(last);
+    shuffle(nums);
+    return {type:'avgFind', nums, ans:m};
+  }
+  return {type:'avgFind', nums:[10,20,30], ans:20};
+}
+function genAvgTotal(params){
+  const ctx = AVG_CONTEXTS[randInt(0,AVG_CONTEXTS.length-1)];
+  const cnt = randInt(params.cnt[0], params.cnt[1]);
+  const m = randInt(params.lo, params.hi);
+  return {type:'avgTotal', cnt, mean:m, noun:ctx.noun, unit:ctx.unit, cntUnit:ctx.cntUnit, ans:m*cnt};
+}
+function genAvgMissing(params){
+  for(let tries=0; tries<1000; tries++){
+    const k = randInt(2,4);              // すでにある回数
+    const t = randInt(60, 90);           // 目標の平均（テストの点数）
+    const known = [];
+    let sum = 0;
+    for(let i=0;i<k;i++){ const v = randInt(Math.max(30,t-20), Math.min(100,t+10)); known.push(v); sum += v; }
+    const x = t*(k+1) - sum;
+    if(x < 1 || x > 100) continue;
+    return {type:'avgMissing', known, target:t, ans:x, total:t*(k+1), sumKnown:sum};
+  }
+  return {type:'avgMissing', known:[70,80,90], target:82, ans:88, total:328, sumKnown:240};
+}
+
+/* ---- 小数のわり算と分数 ---- */
+function decdivStageParams(n){ const s=Math.min(Math.floor(n/4),2);
+  return [
+    {dens:[2,4,5,10], maxMul:2, weights:{decDiv:5, fracToDec:2, decToFrac:3, decByInt:0, decByDec:0}},
+    {dens:[2,4,5,8,10,20,25], maxMul:3, weights:{decDiv:4, fracToDec:2, decToFrac:2, decByInt:2, decByDec:0}},
+    {dens:[2,4,5,8,10,20,25], maxMul:4, weights:{decDiv:3, fracToDec:1, decToFrac:2, decByInt:2, decByDec:3}},
+  ][s]; }
+function genDecDiv(params){
+  const mode = weightedPick(params.weights);
+  if(mode==='fracToDec') return genFracToDecimal({dens:params.dens});
+  if(mode==='decToFrac') return genDecimalToFrac({dens:params.dens});
+  if(mode==='decByInt'){
+    const b=randInt(2,9); let k=randInt(2,60); if(k%10===0) k+=1;   // 答え k/10（小数になる）、わられる数 = k*b/10
+    const a10=k*b, ans=k/10;
+    return {type:'wordNum', subj:'decdiv', label:'', ans, dec:true,
+      html:'<b>'+fmtNum(a10/10)+'</b> ÷ <b>'+b+'</b> ＝ □',
+      hint:'10倍して 考えよう。'+a10+' ÷ '+b+' ＝ '+k+'、それを 10で わって '+fmtNum(ans)+' だよ'};
+  }
+  if(mode==='decByDec'){
+    const j=randInt(2,9), q=randInt(2,20), a10=q*j;      // わる数 j/10、答え q
+    return {type:'wordNum', subj:'decdiv', label:'', ans:q, dec:false,
+      html:'<b>'+fmtNum(a10/10)+'</b> ÷ <b>'+fmtNum(j/10)+'</b> ＝ □',
+      hint:'どちらも 10倍して 整数に しよう。'+a10+' ÷ '+j+' ＝ '+q+' だよ'};
+  }
+  // 整数 ÷ 整数 ＝ 小数（わりきれる）
+  for(let t=0;t<200;t++){
+    const b = params.dens[randInt(0,params.dens.length-1)];
+    const a = randInt(1, b*params.maxMul);
+    if(a % b === 0) continue;
+    const ans = a/b;
+    if(String(ans).length>5) continue;
+    const g = gcd(a,b), n=a/g, d=b/g;
+    return {type:'wordNum', subj:'decdiv', label:'', ans, dec:true,
+      html:'<b>'+a+'</b> ÷ <b>'+b+'</b> ＝ □　（小数で こたえよう）',
+      hint:a+' ÷ '+b+' ＝ '+(d===1?n:n+'/'+d)+' ＝ '+fmtNum(ans)+' だよ（わり算は 分数にも できるよ）'};
+  }
+  return {type:'wordNum', subj:'decdiv', label:'', ans:0.8, dec:true, html:'<b>4</b> ÷ <b>5</b> ＝ □　（小数で こたえよう）', hint:'4 ÷ 5 ＝ 4/5 ＝ 0.8 だよ'};
+}
+/* ---- 三角形・四角形の面積 ---- */
+const AREA_SVG_ST = 'style="width:100%; max-width:270px; display:block; margin:6px auto 4px; color:var(--ink);"';
+function svgLbl(x,y,t,anchor){ return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'middle')+'" font-size="14" font-weight="700" style="fill:var(--ink);">'+t+'</text>'; }
+function svgPoly(pts){ return '<polygon points="'+pts+'" style="fill:var(--light); stroke:var(--blue); stroke-width:2.5; stroke-linejoin:round;"/>'; }
+function svgDash(x1,y1,x2,y2){ return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="stroke:var(--orange); stroke-width:2; stroke-dasharray:5 4;"/>'; }
+function svgRight(x,y){ return '<path d="M'+x+' '+y+' h10 v-10 h-10 z" style="fill:none; stroke:var(--orange); stroke-width:1.5;"/>'; }
+function areaFigure(kind, o, u){
+  const L = v=>v+u;
+  let g='';
+  if(kind==='tri'){
+    g = svgPoly('30,120 210,120 120,22') + svgDash(120,22,120,120) + svgRight(120,120).replace('h10 v-10 h-10','h-10 v-10 h10')
+      + svgLbl(120,140,'底辺 '+L(o.b)) + svgLbl(128,76,'高さ '+L(o.h),'start');
+  } else if(kind==='para'){
+    g = svgPoly('30,120 190,120 250,28 90,28') + svgDash(90,28,90,120) + svgRight(90,120).replace('h10 v-10 h-10','h-10 v-10 h10')
+      + svgLbl(110,140,'底辺 '+L(o.b)) + svgLbl(98,80,'高さ '+L(o.h),'start');
+  } else if(kind==='trap'){
+    g = svgPoly('80,28 190,28 245,120 25,120') + svgDash(80,28,80,120) + svgRight(80,120).replace('h10 v-10 h-10','h-10 v-10 h10')
+      + svgLbl(135,20,'上底 '+L(o.a)) + svgLbl(135,140,'下底 '+L(o.b)) + svgLbl(88,80,'高さ '+L(o.h),'start');
+  } else if(kind==='rhom'){
+    g = svgPoly('130,12 225,75 130,138 35,75') + svgDash(130,12,130,138) + svgDash(35,75,225,75)
+      + svgLbl(136,36,L(o.d1),'start') + svgLbl(60,68,L(o.d2),'start');
+  } else if(kind==='rect'){
+    g = svgPoly('30,30 190,30 190,120 30,120') + svgLbl(110,22,'よこ '+L(o.b))
+      + svgLbl(198,80,'たて '+L(o.h),'start');
+  }
+  return '<svg viewBox="0 0 280 150" role="img" '+AREA_SVG_ST+'>'+g+'</svg>';
+}
+function areaStageParams(n){ const s=Math.min(Math.floor(n/4),2);
+  return [
+    {mx:12, weights:{tri:5, para:4, rect:2, trap:0, rhom:0, rev:0}, half:false},
+    {mx:16, weights:{tri:3, para:2, rect:1, trap:3, rhom:2, rev:0}, half:false},
+    {mx:20, weights:{tri:3, para:2, rect:0, trap:2, rhom:2, rev:3}, half:true},
+  ][s]; }
+function genArea(params){
+  const mode = weightedPick(params.weights);
+  const u = Math.random()<0.8 ? 'cm' : 'm', U = u+'²', mx = params.mx;
+  const mk = (kind,o,ans,hint,q,figKind)=>({type:'wordNum', subj:'area', label:U, ans, dec:!Number.isInteger(ans),
+    html:(q||'')+areaFigure(figKind||kind,o,u), hint});
+  if(mode==='rect'){
+    const b=randInt(2,mx), h=randInt(2,mx);
+    return mk('rect',{b,h}, b*h, '長方形の面積 ＝ たて × よこ。'+b+' × '+h+' ＝ '+(b*h)+' だよ', '長方形の 面積は 何'+U+'？');
+  }
+  if(mode==='para'){
+    const b=randInt(3,mx), h=randInt(2,mx);
+    return mk('para',{b,h}, b*h, '平行四辺形の面積 ＝ 底辺 × 高さ。'+b+' × '+h+' ＝ '+(b*h)+' だよ', '平行四辺形の 面積は 何'+U+'？');
+  }
+  if(mode==='trap'){
+    let a,b,h; do{ a=randInt(2,mx-2); b=randInt(a+1,mx); h=randInt(2,Math.min(mx,14)); }while(((a+b)*h)%2!==0);
+    const ans=(a+b)*h/2;
+    return mk('trap',{a,b,h}, ans, '台形の面積 ＝（上底＋下底）× 高さ ÷ 2。（'+a+'＋'+b+'）× '+h+' ÷ 2 ＝ '+ans+' だよ', '台形の 面積は 何'+U+'？');
+  }
+  if(mode==='rhom'){
+    let d1,d2; do{ d1=randInt(2,mx); d2=randInt(2,mx); }while((d1*d2)%2!==0);
+    const ans=d1*d2/2;
+    return mk('rhom',{d1,d2}, ans, 'ひし形の面積 ＝ 対角線 × 対角線 ÷ 2。'+d1+' × '+d2+' ÷ 2 ＝ '+ans+' だよ', 'ひし形の 面積は 何'+U+'？（点線は 対角線）');
+  }
+  if(mode==='rev'){
+    if(Math.random()<0.5){
+      const b=randInt(2,Math.min(mx,12))*2, h=randInt(2,mx), ar=b*h/2;
+      return {type:'wordNum', subj:'area', label:u, ans:h, dec:false,
+        html:'三角形の 面積が <b>'+ar+U+'</b>、底辺が <b>'+b+u+'</b> のとき、高さは 何'+u+'？',
+        hint:'面積 ＝ 底辺 × 高さ ÷ 2 だから、高さ ＝ 面積 × 2 ÷ 底辺。'+ar+' × 2 ÷ '+b+' ＝ '+h+' だよ'};
+    }
+    const b=randInt(2,Math.min(mx,15)), h=randInt(2,mx), ar=b*h;
+    return {type:'wordNum', subj:'area', label:u, ans:h, dec:false,
+      html:'平行四辺形の 面積が <b>'+ar+U+'</b>、底辺が <b>'+b+u+'</b> のとき、高さは 何'+u+'？',
+      hint:'面積 ＝ 底辺 × 高さ だから、高さ ＝ 面積 ÷ 底辺。'+ar+' ÷ '+b+' ＝ '+h+' だよ'};
+  }
+  // tri
+  let b=randInt(3,mx), h=randInt(2,mx);
+  if(!params.half || Math.random()<0.5 || b*h>=200){ if((b*h)%2!==0){ if(b<mx) b++; else h++; } }
+  const ans=b*h/2;
+  return mk('tri',{b,h}, ans, '三角形の面積 ＝ 底辺 × 高さ ÷ 2。'+b+' × '+h+' ÷ 2 ＝ '+ans+' だよ', '三角形の 面積は 何'+U+'？');
+}
+/* ---- 単位量あたりの大きさ ---- */
+function escText(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+const PERUNIT_CTX = [
+  {lab:'人', find:(n,a)=>'ある へやに <b>'+n+'人</b> います。へやの ひろさは <b>'+a+'m²</b> です。<br>1m² あたり 何人 いるでしょう？',
+        tot:(r,a)=>'1m² あたり <b>'+r+'人</b> の こみぐあいです。<b>'+a+'m²</b> の へやには 何人 いますか？', fu:'人', au:'m²'},
+  {lab:'kg', find:(n,a)=>'<b>'+a+'m²</b> の 畑から さつまいもが <b>'+n+'kg</b> とれました。<br>1m² あたり 何kg とれたでしょう？',
+        tot:(r,a)=>'1m² あたり <b>'+r+'kg</b> とれる 畑が あります。<b>'+a+'m²</b> では 何kg とれますか？', fu:'kg', au:'m²'},
+  {lab:'人', find:(n,a)=>'ある 町の 面積は <b>'+a+'km²</b>、人口は <b>'+n+'人</b> です。<br>人口密度（1km² あたりの 人数）は 何人？',
+        tot:(r,a)=>'人口密度が <b>'+r+'人</b>（1km² あたり）の 町が あります。面積が <b>'+a+'km²</b> なら 人口は 何人？', fu:'人', au:'km²'},
+  {lab:'km', find:(n,a)=>'ガソリン <b>'+a+'L</b> で <b>'+n+'km</b> 走る 車が あります。<br>1L あたり 何km 走るでしょう？',
+        tot:(r,a)=>'1L で <b>'+r+'km</b> 走る 車は、<b>'+a+'L</b> で 何km 走りますか？', fu:'km', au:'L'},
+  {lab:'g', find:(n,a)=>'<b>'+a+'m</b> の はりがねの 重さを はかったら <b>'+n+'g</b> でした。<br>1m あたり 何g でしょう？',
+        tot:(r,a)=>'1m あたり <b>'+r+'g</b> の はりがねが <b>'+a+'m</b> あります。重さは 何g？', fu:'g', au:'m'},
+];
+function perunitStageParams(n){ const s=Math.min(Math.floor(n/4),2);
+  return [
+    {rMax:9,  aMax:9,  weights:{find:7, total:3}, half:false},
+    {rMax:20, aMax:25, weights:{find:5, total:4, cmp:1}, half:false},
+    {rMax:30, aMax:30, weights:{find:4, total:3, cmp:2, findHalf:3}, half:true},
+  ][s]; }
+function genPerUnit(params){
+  const ctx = PERUNIT_CTX[randInt(0,PERUNIT_CTX.length-1)];
+  const mode = weightedPick(params.weights);
+  if(mode==='cmp'){
+    const a1=randInt(3,12), a2=randInt(3,12);
+    let r1=randInt(2,Math.min(params.rMax,15)), r2=randInt(2,Math.min(params.rMax,15));
+    while(r2===r1) r2=randInt(2,Math.min(params.rMax,15));
+    const n1=r1*a1, n2=r2*a2;
+    return {type:'wordNum', subj:'perunit', label:'A=1、B=2', ans:(r1>r2?1:2), dec:false,
+      html:'Aの へや：<b>'+a1+'m²</b> に <b>'+n1+'人</b>。<br>Bの へや：<b>'+a2+'m²</b> に <b>'+n2+'人</b>。<br>どちらが こんでいる？（Aなら 1、Bなら 2 を 入力）',
+      hint:'1m² あたりで くらべるよ。A：'+n1+'÷'+a1+'＝'+r1+'人、B：'+n2+'÷'+a2+'＝'+r2+'人。だから '+(r1>r2?'Aが こんでいる（1）':'Bが こんでいる（2）')};
+  }
+  if(mode==='total'){
+    const r=randInt(2,params.rMax), a=randInt(2,params.aMax);
+    return {type:'wordNum', subj:'perunit', label:ctx.lab, ans:r*a, dec:false, html:ctx.tot(r,a),
+      hint:'ぜんたい ＝ 1あたり × '+ctx.au+'の数。'+r+' × '+a+' ＝ '+(r*a)+' だよ'};
+  }
+  if(mode==='findHalf'){
+    const a=randInt(1,Math.floor(params.aMax/2))*2, r=randInt(2,params.rMax);
+    const n=r*a+a/2;
+    return {type:'wordNum', subj:'perunit', label:ctx.lab, ans:r+0.5, dec:true, html:ctx.find(n,a),
+      hint:'1あたり ＝ ぜんたい ÷ '+ctx.au+'の数。'+n+' ÷ '+a+' ＝ '+(r+0.5)+' だよ'};
+  }
+  const a=randInt(2,params.aMax), r=randInt(2,params.rMax);
+  return {type:'wordNum', subj:'perunit', label:ctx.lab, ans:r, dec:false, html:ctx.find(r*a,a),
+    hint:'1あたり ＝ ぜんたい ÷ '+ctx.au+'の数。'+(r*a)+' ÷ '+a+' ＝ '+r+' だよ'};
+}
+
+/* ---- 速さ ---- */
+function speedStageParams(n){ const s=Math.min(Math.floor(n/4),2);
+  return [
+    {weights:{find:6, dist:4, time:0, conv:0, minWord:0}},
+    {weights:{find:4, dist:3, time:3, conv:0, minWord:0}},
+    {weights:{find:3, dist:2, time:2, conv:3, minWord:2}},
+  ][s]; }
+const SPEED_KINDS = [
+  {name:'時速', du:'km', tu:'時間', su:'km', vLo:20, vHi:90, vStep:10, tLo:2, tHi:5},
+  {name:'分速', du:'m',  tu:'分',   su:'m',  vLo:40, vHi:150, vStep:10, tLo:2, tHi:15},
+  {name:'秒速', du:'m',  tu:'秒',   su:'m',  vLo:3,  vHi:20,  vStep:1,  tLo:2, tHi:10},
+];
+function genSpeed(params){
+  const mode = weightedPick(params.weights);
+  const k = SPEED_KINDS[randInt(0,SPEED_KINDS.length-1)];
+  const steps = Math.floor((k.vHi-k.vLo)/k.vStep);
+  const v = k.vLo + randInt(0,steps)*k.vStep, t = randInt(k.tLo,k.tHi), d = v*t;
+  const vtxt = k.name+' <b>'+v+k.su+'</b>';
+  if(mode==='dist') return {type:'wordNum', subj:'speed', label:k.du, ans:d, dec:false,
+    html:vtxt+' で <b>'+t+k.tu+'</b> 進みました。進んだ 道のりは 何'+k.du+'？',
+    hint:'道のり ＝ 速さ × 時間。'+v+' × '+t+' ＝ '+d+' だよ'};
+  if(mode==='time') return {type:'wordNum', subj:'speed', label:k.tu, ans:t, dec:false,
+    html:'<b>'+d+k.du+'</b> の 道のりを '+vtxt+' で 進むと、何'+k.tu+' かかる？',
+    hint:'時間 ＝ 道のり ÷ 速さ。'+d+' ÷ '+v+' ＝ '+t+' だよ'};
+  if(mode==='conv'){
+    const w = randInt(0,2);
+    if(w===0){ const j=randInt(1,12), kmh=6*j; return {type:'wordNum', subj:'speed', label:'m', ans:100*j, dec:false,
+      html:'時速 <b>'+kmh+'km</b> は 分速 何m？',
+      hint:'時速 '+kmh+'km ＝ 1時間に '+(kmh*1000)+'m。1時間は 60分 だから '+(kmh*1000)+' ÷ 60 ＝ '+(100*j)+'m だよ'}; }
+    if(w===1){ const j=randInt(1,20); return {type:'wordNum', subj:'speed', label:'m', ans:j, dec:false,
+      html:'分速 <b>'+(60*j)+'m</b> は 秒速 何m？',
+      hint:'1分は 60秒。'+(60*j)+' ÷ 60 ＝ '+j+'m だよ'}; }
+    const j=randInt(2,20); return {type:'wordNum', subj:'speed', label:'km', ans:3*j, dec:false,
+      html:'分速 <b>'+(50*j)+'m</b> は 時速 何km？',
+      hint:'1時間は 60分。'+(50*j)+' × 60 ＝ '+(3000*j)+'m ＝ '+(3*j)+'km だよ'};
+  }
+  if(mode==='minWord'){
+    const kmh = [30,60,90,120][randInt(0,3)], m = randInt(1,5)*10, ans = (kmh/6)*(m/10);
+    return {type:'wordNum', subj:'speed', label:'km', ans, dec:false,
+      html:'時速 <b>'+kmh+'km</b> で <b>'+m+'分</b> 走ると、何km 進む？',
+      hint:m+'分 ＝ '+m+'/60 時間。'+kmh+' × '+m+' ÷ 60 ＝ '+ans+'km だよ'};
+  }
+  return {type:'wordNum', subj:'speed', label:k.su+'', ans:v, dec:false,
+    html:'<b>'+d+k.du+'</b> の 道のりを <b>'+t+k.tu+'</b> で 進みました。'+k.name+'は 何'+k.su+'？',
+    hint:'速さ ＝ 道のり ÷ 時間。'+d+' ÷ '+t+' ＝ '+v+' だよ'};
+}
+const FORMULAS = {
+  perunit:['1あたりの 大きさ ＝ ぜんたいの 量 ÷ 広さ（個数）','ぜんたいの 量 ＝ 1あたりの 大きさ × 広さ（個数）','こみぐあい・人口密度は「1m²（1km²）あたりの 人数」'],
+  decdiv:['わり算は 分数に できる： 4 ÷ 5 ＝ 4/5','小数で 表す： 分子 ÷ 分母 を 計算（4 ÷ 5 ＝ 0.8）','小数を 分数に： 0.8 ＝ 8/10 ＝ 4/5（約分する）','小数 ÷ 小数 は 両方を 10倍・100倍して 整数に する（7.2 ÷ 0.9 → 72 ÷ 9）'],
+  area:['長方形 ＝ たて × よこ','平行四辺形 ＝ 底辺 × 高さ','三角形 ＝ 底辺 × 高さ ÷ 2','台形 ＝（上底＋下底）× 高さ ÷ 2','ひし形 ＝ 対角線 × 対角線 ÷ 2','高さは 底辺に 垂直（直角）に はかるよ'],
+  speed:['速さ ＝ 道のり ÷ 時間','道のり ＝ 速さ × 時間','時間 ＝ 道のり ÷ 速さ','時速＝1時間、分速＝1分、秒速＝1秒 に 進む 道のり','1時間＝60分、1分＝60秒'],
+};
+function formulaBoxHTML(subj){
+  const rows = FORMULAS[subj]||[];
+  return '<div style="margin:0 0 14px; padding:10px 12px; background:var(--light); border-radius:10px; font-size:12.5px; line-height:1.7;">'
+    + '<div style="font-weight:800; margin-bottom:2px;">📐 つかう 式</div>'+rows.join('<br>')+'</div>';
+}
+
+/* ---- 単位（長さ・重さ・かさ） ---- */
+const UNIT_RELS = [
+  {big:'km', small:'m',  f:1000, lvl:0},
+  {big:'m',  small:'cm', f:100,  lvl:0},
+  {big:'cm', small:'mm', f:10,   lvl:0},
+  {big:'kg', small:'g',  f:1000, lvl:0},
+  {big:'L',  small:'mL', f:1000, lvl:0},
+  {big:'dL', small:'mL', f:100,  lvl:1},
+  {big:'L',  small:'dL', f:10,   lvl:1},
+  {big:'t',  small:'kg', f:1000, lvl:1},
+  {big:'m',  small:'mm', f:1000, lvl:1},
+];
+function unitStageParams(n){ const s=Math.min(Math.floor(n/4),2);
+  return [
+    {maxLvl:0, weights:{toSmall:6, toBig:4}},
+    {maxLvl:1, weights:{toSmall:4, toBig:3, mixed:3}},
+    {maxLvl:1, weights:{toSmall:2, toBig:3, mixed:3, toBigDec:4}},
+  ][s]; }
+function unitFactor(from, to){
+  for(const r of UNIT_RELS){
+    if(r.big===from && r.small===to) return {f:r.f, dir:'toSmall'};
+    if(r.small===from && r.big===to) return {f:r.f, dir:'toBig'};
+  }
+  return null;
+}
+function fmtNum(x){ return String(Number(x.toFixed(4))); }
+function genUnitConv(params){
+  const rels = UNIT_RELS.filter(r=>r.lvl<=params.maxLvl);
+  const r = rels[randInt(0,rels.length-1)];
+  const mode = weightedPick(params.weights);
+  if(mode==='toSmall'){
+    const q = Math.random()<0.25 ? 1 : randInt(1,9);
+    return {type:'unitConv', mode, val:q, from:r.big, to:r.small, f:r.f, ans:q*r.f, dec:false};
+  }
+  if(mode==='toBig'){
+    const q = randInt(1,9);
+    return {type:'unitConv', mode, val:q*r.f, from:r.small, to:r.big, f:r.f, ans:q, dec:false};
+  }
+  if(mode==='mixed'){
+    const a = randInt(1,9);
+    const b = r.f===1000 ? randInt(1,19)*50 : (r.f===100 ? randInt(1,19)*5 : randInt(1,9));
+    return {type:'unitConv', mode, val:a, extra:b, from:r.big, to:r.small, f:r.f, ans:a*r.f+b, dec:false};
+  }
+  // toBigDec: 小さい単位 → 大きい単位（小数の答え）
+  for(let tries=0; tries<200; tries++){
+    let v;
+    if(r.f===1000) v = randInt(11,999)*10; else if(r.f===100) v = randInt(11,999); else v = randInt(11,99);
+    if(v % r.f === 0) continue;
+    return {type:'unitConv', mode:'toBig', val:v, from:r.small, to:r.big, f:r.f, ans:Number((v/r.f).toFixed(4)), dec:true};
+  }
+  return {type:'unitConv', mode:'toBig', val:2500, from:'g', to:'kg', f:1000, ans:2.5, dec:true};
+}
+function unitHintMsg(p){
+  const rel = '1 '+(p.mode==='toBig'?p.to:p.from)+' ＝ '+p.f+' '+(p.mode==='toBig'?p.from:p.to);
+  if(p.extra!=null) return rel+'。'+p.val+' '+p.from+' ＝ '+(p.val*p.f)+' '+p.to+'、それに '+p.extra+' '+p.to+' を たして '+p.ans+' '+p.to+' だよ';
+  return rel+' だから、'+p.val+' '+p.from+' ＝ '+fmtNum(p.ans)+' '+p.to+' だよ';
+}
+function unitTableHTML(){
+  const rows = UNIT_RELS.map(r=>'1 '+r.big+' ＝ '+r.f+' '+r.small);
+  return '<div style="margin:0 0 14px; padding:10px 12px; background:var(--light); border-radius:10px; font-size:12.5px; line-height:1.7;">'
+    + '<div style="font-weight:800; margin-bottom:2px;">📏 たんいの ひょう</div>'+rows.join('<br>')+'</div>';
+}
+
+function weightedPick(weights){
+  const entries=Object.entries(weights).filter(([,w])=>w>0);
+  const total=entries.reduce((s,[,w])=>s+w,0);
+  let r=Math.random()*total;
+  for(const [k,w] of entries){ if(r<w) return k; r-=w; }
+  return entries[entries.length-1][0];
+}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr;}
+
+/* ============ state ============ */
+const STORE_KEY='mathdrill_state_v1';
+function defaultState(){
+  return {
+    tickets:0, step:0, summits:0,
+    sessionCounts:{mul:0,div:0,num:0,evenodd:0,multiples:0,divfrac:0,fracdec:0,fracaddsub:0,avg:0,unit:0,perunit:0,speed:0,area:0,decdiv:0},
+    history:[],
+    ledger:[],
+    badges:{},
+    custom:{mul:[],div:[],num:[],evenodd:[],multiples:[],divfrac:[],fracdec:[],fracaddsub:[],avg:[],unit:[],perunit:[],speed:[],area:[],decdiv:[]},
+    settings:{ticketPerSession:15,bonusByRank:[30,40,50,60,80,100],pin:null,soundOn:true,subjectRewards:{evenodd:{min:5,step:0.5}},
+      decayAfterDays:3, decayAmount:5, decayMaxHits:5,
+      pointValueChallenging:0.5, pointValueByRank:[0.6,0.75,0.9,1.0,1.2,1.5]},
+    streak:0, bestStreak:0, lastPracticeDate:null, lastDecayDate:null, decayHitsThisGap:0,
+  };
+}
+function addLedger(type, label, amount){
+  S.ledger.push({ts:Date.now(), type, label, amount, balanceAfter:S.tickets});
+  if(S.ledger.length>300) S.ledger = S.ledger.slice(-300);
+}
+function normalizeState(raw){
+  // クラウドから 来た データは 書きかえ禁止（freeze）の ことが あるので、必ず コピーしてから つかう
+  raw = JSON.parse(JSON.stringify(raw||{}));
+  const merged = Object.assign(defaultState(), raw, {
+    sessionCounts:Object.assign({mul:0,div:0,num:0,evenodd:0,multiples:0,divfrac:0,fracdec:0,fracaddsub:0,avg:0,unit:0,perunit:0,speed:0,area:0,decdiv:0}, raw.sessionCounts||{}),
+    custom:Object.assign({mul:[],div:[],num:[],evenodd:[],multiples:[],divfrac:[],fracdec:[],fracaddsub:[],avg:[],unit:[],perunit:[],speed:[],area:[],decdiv:[]}, raw.custom||{}),
+    badges:Object.assign({}, raw.badges||{}),
+    settings:Object.assign({ticketPerSession:15,bonusByRank:[30,40,50,60,80,100],pin:null,soundOn:true,subjectRewards:{evenodd:{min:5,step:0.5}},
+      decayAfterDays:3, decayAmount:5, decayMaxHits:5,
+      pointValueChallenging:0.5, pointValueByRank:[0.6,0.75,0.9,1.0,1.2,1.5]}, raw.settings||{}),
+  });
+  // upgrade-safety: old saves may have shorter rank-indexed arrays (fewer ranks existed before)
+  const defBonus = [30,40,50,60,80,100];
+  const oldBonus = Array.isArray(merged.settings.bonusByRank) ? merged.settings.bonusByRank : [];
+  merged.settings.bonusByRank = defBonus.map((d,i)=> oldBonus[i]!=null ? oldBonus[i] : d);
+  const defPtVal = [0.6,0.75,0.9,1.0,1.2,1.5];
+  const oldPtVal = Array.isArray(merged.settings.pointValueByRank) ? merged.settings.pointValueByRank : [];
+  merged.settings.pointValueByRank = defPtVal.map((d,i)=> oldPtVal[i]!=null ? oldPtVal[i] : d);
+  if(merged.settings.pointValueChallenging==null) merged.settings.pointValueChallenging = 0.5;
+  return merged;
+}
+let S = loadState();
+function loadState(){
+  try{ const raw=localStorage.getItem(STORE_KEY); if(!raw) return defaultState();
+    return normalizeState(JSON.parse(raw));
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  S._updatedAt = Date.now();
+  S._rev = (S._rev||0) + 1;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){}
+  pushCloud();
+}
+
+/* ============ cloud sync (db capability) — resilient backup of local data ============ */
+let cloudDb = null;
+let cloudState = 'checking'; // checking | synced | unavailable
+let cloudLastSync = null;
+function getClaudeBridge(timeoutMs){
+  return new Promise(resolve=>{
+    if(window.claude && window.claude.use){ resolve(window.claude); return; }
+    const start = Date.now();
+    const iv = setInterval(()=>{
+      if(window.claude && window.claude.use){ clearInterval(iv); resolve(window.claude); }
+      else if(Date.now()-start>timeoutMs){ clearInterval(iv); resolve(null); }
+    }, 100);
+  });
+}
+async function initCloud(){
+  try{
+    const bridge = await getClaudeBridge(1500);
+    if(!bridge){ cloudState='unavailable'; logEvent('cloud',{r:'no-bridge'}); updateCloudStatusUI(); return; }
+    let dbns = null;
+    try{ dbns = await bridge.use('db'); }catch(e){ dbns=null; }
+    if(!dbns){ cloudState='unavailable'; logEvent('cloud',{r:'no-db'}); updateCloudStatusUI(); return; }
+    cloudDb = dbns;
+    const ref = cloudDb.doc('app/state');
+    let snap;
+    try{ snap = await ref.get(); }catch(e){ cloudState='unavailable'; logEvent('cloud',{r:'get-failed'}); updateCloudStatusUI(); return; }
+    if(snap.exists){
+      const remote = normalizeState(JSON.parse(JSON.stringify(snap.data())));
+      const localTs = S._updatedAt||0, remoteTs = remote._updatedAt||0;
+      const lr = S._rev||0, rr = remote._rev||0;
+      // 保存回数(_rev)が多いほうを 新しいとみなす。同じ/古いデータ同士は 日時で くらべる
+      const remoteNewer = (rr!==lr) ? (rr>lr) : (remoteTs>localTs);
+      const localNewer  = (rr!==lr) ? (lr>rr) : (localTs>remoteTs);
+      logEvent('cloud', {r:(remoteNewer?'adopt-remote':(localNewer?'push-local':'same')), lr, rr, lt:S.tickets, rt:remote.tickets});
+      if(remoteNewer){
+        S = remote;
+        checkStreakDecay();
+        try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){}
+        render();
+      } else if(localNewer){
+        await pushCloudNow();
+      }
+    } else {
+      logEvent('cloud', {r:'first-push'});
+      await pushCloudNow();
+    }
+    cloudState='synced'; cloudLastSync=Date.now();
+    updateCloudStatusUI();
+    logEvent('cloud_ok', {ver:APP_VERSION});
+  }catch(e){ cloudState='unavailable'; logEvent('cloud',{r:'exception'}); updateCloudStatusUI(); }
+}
+function pushCloud(){
+  if(!cloudDb) return;
+  pushCloudNow();
+}
+async function pushCloudNow(){
+  if(!cloudDb) return;
+  try{
+    await cloudDb.doc('app/state').set(JSON.parse(JSON.stringify(S)));
+    cloudState='synced'; cloudLastSync=Date.now();
+  }catch(e){ /* best effort only; local copy already saved */ }
+  updateCloudStatusUI();
+}
+/* ============ 診断ログ（原因さがし用・端末ごとに保存） ============ */
+const LOG_KEY = 'mathdrill_log_v1', DEV_KEY = 'mathdrill_dev_v1';
+const DEV_ID = (()=>{ try{ let d=localStorage.getItem(DEV_KEY); if(!d){ d=Math.random().toString(36).slice(2,8); localStorage.setItem(DEV_KEY,d); } return d; }catch(e){ return 'x'+Math.random().toString(36).slice(2,6); } })();
+let LOGS = (()=>{ try{ const a=JSON.parse(localStorage.getItem(LOG_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
+let logTimer = null, tapLogCount = 0;
+function logEvent(type, data){
+  try{
+    LOGS.push({t:Date.now(), e:type, d:(data==null?null:data)});
+    if(LOGS.length>150) LOGS = LOGS.slice(-150);
+    try{ localStorage.setItem(LOG_KEY, JSON.stringify(LOGS)); }catch(e){}
+    if(cloudDb && !logTimer){ logTimer = setTimeout(()=>{ logTimer=null; pushLogs(); }, 2500); }
+  }catch(e){}
+}
+async function pushLogs(){
+  if(!cloudDb) return;
+  try{
+    await cloudDb.doc('logs/'+DEV_ID).set({dev:DEV_ID, ver:APP_VERSION, ua:String(navigator.userAgent).slice(0,160),
+      vw:innerWidth, vh:innerHeight, standalone:!!navigator.standalone, updated:Date.now(), logs:LOGS.slice(-100)});
+  }catch(e){}
+}
+function fmtLogTime(t){ const d=new Date(t), z=n=>String(n).padStart(2,'0'); return (d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); }
+function logsHTML(){
+  const rows = LOGS.slice(-40).reverse().map(l=>'<div>'+fmtLogTime(l.t)+' <b>'+escText(l.e)+'</b> '+escText(l.d==null?'':JSON.stringify(l.d))+'</div>').join('');
+  return '<div style="font-family:monospace; font-size:11px; line-height:1.6; max-height:260px; overflow:auto; background:var(--light); padding:8px; border-radius:8px; word-break:break-all;">'
+    + (rows || '（まだ ありません）') + '</div>';
+}
+window.addEventListener('error', e=>{ logEvent('err', {m:String(e.message||'').slice(0,120), l:e.lineno}); });
+window.addEventListener('unhandledrejection', e=>{ logEvent('rej', {m:String((e.reason&&e.reason.message)||e.reason||'').slice(0,120)}); });
+window.addEventListener('pointerdown', e=>{
+  try{
+    if(V.view==='session' && V.session && V.session.checked && tapLogCount<60){
+      tapLogCount++;
+      const t=e.target, a=t.closest&&t.closest('[data-act]');
+      logEvent('tap', {x:Math.round(e.clientX), y:Math.round(e.clientY), tag:t.tagName, id:t.id||'', cls:String(t.className&&t.className.baseVal!==undefined?t.className.baseVal:t.className).slice(0,30), act:a?a.dataset.act:null});
+    }
+  }catch(err){}
+}, true);
+
+function updateCloudStatusUI(){
+  const el = document.getElementById('cloudStatusLine');
+  if(el) el.innerHTML = cloudStatusHTML();
+}
+function cloudStatusHTML(){
+  if(cloudState==='checking') return '💾 この端末のブラウザに 保存されます';
+  if(cloudState==='unavailable') return '💾 この端末のブラウザに 保存されます';
+  const t = cloudLastSync ? fmtDate(cloudLastSync) : '—';
+  return '☁️ クラウドに 同期ずみ（最終同期 '+t+'）';
+}
+
+/* ============ backup export / import ============ */
+async function exportBackup(){
+  const filename = 'さんすうトレーニング_バックアップ_'+new Date().toISOString().slice(0,10)+'.json';
+  const data = JSON.stringify(S, null, 2);
+  try{
+    const bridge = await getClaudeBridge(800);
+    const dl = bridge ? await bridge.use('downloads').catch(()=>null) : null;
+    if(dl){
+      await dl.save({filename, data});
+      alert('バックアップを 保存しました。');
+      return;
+    }
+  }catch(e){ /* fall through to browser fallback */ }
+  try{
+    const blob = new Blob([data], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  }catch(e){
+    alert('バックアップの 保存に しっぱいしました。');
+  }
+}
+function importBackupFile(file){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      if(!confirm('バックアップを 読みこむと、今の データは 上書きされます。よろしいですか？')) return;
+      S = normalizeState(parsed);
+      checkStreakDecay();
+      saveState();
+      alert('読みこみました。');
+      V.view='home'; render();
+    }catch(e){
+      alert('このファイルは 読みこめませんでした。');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============ sound (Web Audio, no external files) ============ */
+let audioCtx = null;
+function ensureAudioCtx(){
+  if(!audioCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    audioCtx = new AC();
+  }
+  if(audioCtx.state==='suspended'){ audioCtx.resume().catch(()=>{}); }
+  return audioCtx;
+}
+function beep(freq, dur, opts){
+  opts = opts||{};
+  if(!S.settings.soundOn) return;
+  const ctx = ensureAudioCtx(); if(!ctx) return;
+  try{
+    const t0 = ctx.currentTime + (opts.delay||0);
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = opts.type||'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    const vol = opts.vol!=null ? opts.vol : 0.16;
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(vol, t0+0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0+dur+0.03);
+  }catch(e){}
+}
+function playCorrectSound(){ beep(880,0.11,{vol:0.15}); beep(1318,0.16,{vol:0.15,delay:0.09}); }
+function playRetrySound(){ beep(260,0.16,{type:'triangle',vol:0.13}); }
+function playRevealSound(){ beep(220,0.20,{type:'triangle',vol:0.13}); beep(180,0.22,{type:'triangle',vol:0.11,delay:0.1}); }
+function playSummitSound(){ beep(660,0.13,{vol:0.17}); beep(880,0.13,{vol:0.17,delay:0.12}); beep(1108,0.24,{vol:0.19,delay:0.24}); }
+function playBadgeSound(){ beep(784,0.12,{vol:0.16}); beep(988,0.12,{vol:0.16,delay:0.1}); beep(1568,0.26,{vol:0.18,delay:0.2}); }
+function playStreakSound(){ beep(523,0.1,{vol:0.15}); beep(659,0.1,{vol:0.15,delay:0.08}); beep(784,0.1,{vol:0.15,delay:0.16}); beep(1046,0.2,{vol:0.17,delay:0.24}); }
+
+/* ============ streak (consecutive-day) tracking + inactivity decay ============ */
+const STREAK_MILESTONES = [3, 7, 14, 30, 60, 100];
+const STREAK_BONUSES    = [10, 15, 20, 30, 40, 60];
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function daysBetween(a, b){
+  const da = new Date(a+'T00:00:00'), db = new Date(b+'T00:00:00');
+  return Math.max(0, Math.round((db-da)/86400000));
+}
+function updateStreak(){
+  const today = todayStr();
+  if(S.lastPracticeDate === today) return null; // already counted today
+  const gap = S.lastPracticeDate ? daysBetween(S.lastPracticeDate, today) : null;
+  S.streak = (gap === 1) ? (S.streak + 1) : 1;
+  if(S.streak > S.bestStreak) S.bestStreak = S.streak;
+  S.lastPracticeDate = today;
+  S.decayHitsThisGap = 0;
+  S.lastDecayDate = null;
+  let milestone = null;
+  const idx = STREAK_MILESTONES.indexOf(S.streak);
+  if(idx >= 0){
+    const bonus = STREAK_BONUSES[idx];
+    S.tickets += bonus;
+    addLedger('streak', '🔥 '+S.streak+'日 れんぞく れんしゅう ボーナス！', bonus);
+    milestone = {days:S.streak, bonus};
+  }
+  return milestone;
+}
+function checkStreakDecay(){
+  if(!S.lastPracticeDate) return;
+  const today = todayStr();
+  if(S.lastDecayDate === today) return;
+  const gap = daysBetween(S.lastPracticeDate, today);
+  let changed = false;
+  if(gap >= 2 && S.streak !== 0){ S.streak = 0; changed = true; }
+  const threshold = S.settings.decayAfterDays;
+  if(gap >= threshold){
+    if(S.decayHitsThisGap < S.settings.decayMaxHits){
+      const amt = S.settings.decayAmount;
+      const before = S.tickets;
+      S.tickets = Math.max(0, S.tickets - amt);
+      const lost = before - S.tickets;
+      if(lost > 0) addLedger('decay', '😴 '+gap+'日 おやすみ中…（チケットが すこし へったよ）', -lost);
+      S.decayHitsThisGap += 1;
+    }
+    S.lastDecayDate = today;
+    changed = true;
+  }
+  if(changed) saveState();
+}
+function unlockAudioOnce(){
+  ensureAudioCtx();
+  window.removeEventListener('pointerdown', unlockAudioOnce);
+}
+window.addEventListener('pointerdown', unlockAudioOnce, {once:true});
+
+/* ============ changelog ============ */
+const APP_VERSION = '1.24';
+const CHANGELOG = [
+  {version:'1.24', date:'2026-12-13', notes:[
+    '新しい単元「小数のわり算」を 追加しました。4÷5＝0.8 のような わり算を 小数と 分数で 表します（小数÷整数、小数÷小数も あります）。',
+    '卒業した 科目（かけ算・わり算・偶数と奇数）は ホームで「🎓 卒業した 科目」に まとめて、タップで ひらく ようにしました。',
+    '小数の 入力で 0.125 のような 5文字の こたえが 入れられなかった ふぐあいを なおしました。',
+  ]},
+  {version:'1.23', date:'2026-12-13', notes:[
+    '不具合しゅうせい：クラウドの データを 読みこんだあと、「けっかを見る」で 記録が つかず、ポイントが 入らなかった 問題を なおしました（原因は 読みこんだ データが 書きかえ できない 状態だったこと）。',
+  ]},
+  {version:'1.22', date:'2026-12-13', notes:[
+    '原因さがし用に、操作の きろく（ログ）を とるようにしました。保護者メニュー ＞ 設定 の いちばん下で 見られます。',
+  ]},
+  {version:'1.21', date:'2026-12-12', notes:[
+    '不具合しゅうせい：アプリを ひらくだけで、古い データが クラウドの 新しい データを 上書きしてしまう ことが あった問題を なおしました。',
+  ]},
+  {version:'1.20', date:'2026-12-05', notes:[
+    'ホーム画面の 科目の ならびを「あたらしい 科目が 上」に しました。',
+  ]},
+  {version:'1.19', date:'2026-12-05', notes:[
+    '新しい単元「三角形・四角形の面積」を 追加しました。三角形・平行四辺形・台形・ひし形の 面積を、図を 見ながら もとめます（底辺や 高さを もとめる 問題も あります）。',
+    '科目の ならびを「追加した じゅん」に そろえました（あたらしい 科目は 下に 増えます）。',
+  ]},
+  {version:'1.18', date:'2026-11-29', notes:[
+    '新しい単元「単位量あたり」（こみぐあい・人口密度など）と「速さ」（速さ・道のり・時間、時速・分速・秒速）を 追加しました。れんしゅうの前と まちがえた時に 使う 式が 出ます。',
+  ]},
+  {version:'1.17', date:'2026-11-24', notes:[
+    '不具合しゅうせい：さいごの「けっかを見る」ボタンが おせないことが ある問題の たいさくを しました。ボタンは 画面の下に 固定され、答え合わせの あとは ✏️ボタンも かくれます。',
+  ]},
+  {version:'1.16', date:'2026-11-08', notes:[
+    '新しい単元「単位」を 追加しました。1 kg ＝ 1000 g など、長さ・重さ・かさの かんけいを れんしゅうできます。れんしゅうの 前と まちがえた時に「たんいの ひょう」が 出ます。',
+  ]},
+  {version:'1.15', date:'2026-11-06', notes:[
+    '新しい単元「平均」を 追加しました。平均を もとめる問題、平均から 合計を もとめる問題、「平均を ○○点に するには 何点 とればいい？」の問題が 出ます。',
+  ]},
+  {version:'1.14', date:'2026-10-20', notes:[
+    '新しい単元「分数のたし算・ひき算」を 追加しました。分母がちがう分数も、通分して たし算・ひき算できるように なります。',
+  ]},
+  {version:'1.13', date:'2026-10-19', notes:[
+    '不具合しゅうせい：✏️メモを 開いたまま 答え合わせすると、「つぎへ／けっかを見る」ボタンが おせなく なることが ある問題を しゅうせいしました。',
+  ]},
+  {version:'1.12', date:'2026-10-12', notes:[
+    'ポイントの つかいかたを 増やしました。ホーム画面に「🎁 こうかん」を 追加：動画（1pt＝1分）、アプリDL（100pt）、ものを 買う（ランクで レートが 変わる）が 見られます。',
+    'ランクに「ダイヤモンド」「ダイヤモンドモア」を 追加しました（頂上15回・21回で 到達）。',
+    'ランクが 上がるほど、ものを 買う時の 交換レートが おとくに なるように しました。',
+    '保護者メニューの 設定画面で、ランクごとの ボーナスと 交換レートを 調整できます。',
+  ]},
+  {version:'1.11', date:'2026-10-12', notes:[
+    '新しい単元「割り算と分数」「分数と小数」を 追加しました。',
+    '「偶数と奇数」は 卒業あつかいに して、これからは れんしゅうしても ごほうび（チケット・山登り）が つかないように しました。',
+  ]},
+  {version:'1.10', date:'2026-10-02', notes:[
+    '「れんぞく記録」を 追加しました。毎日 れんしゅうすると 日数が たまり、3・7・14日…で ボーナスチケットが もらえます。',
+    '何日か おやすみすると、チケットが すこしずつ へる しくみを 追加しました（保護者メニューで 調整できます）。',
+    'ホーム画面に れんぞく日数と、お休み中の お知らせを 表示するように しました。',
+  ]},
+  {version:'1.9', date:'2026-09-29', notes:[
+    '「かんぺきバッジ」を 追加しました。同じ単元を 3回つづけて 正解率 90%以上で もらえます。',
+    'バッジを もらった単元は、ホーム画面の カードに 🏆マークが つきます。',
+    'ステータス画面に「かんぺきバッジ」の 一覧を 追加しました。',
+  ]},
+  {version:'1.8', date:'2026-09-28', notes:[
+    '単元ごとに ごほうび（チケットの 分・山登りの 歩数）を 変えられるように しました（設定画面）。',
+    '「偶数と奇数」は やさしいので、1回 ＋5分・山登り ＋0.5歩に しました。',
+    '山登りの 歩数は 0.5歩 きざみでも 進めるように しました。',
+  ]},
+  {version:'1.7', date:'2026-09-27', notes:[
+    '新しい 単元を 追加しました：「倍数・公倍数」（最小公倍数も ふくむ）と「偶数と奇数」。',
+    'ホーム画面の カードに「復習」の タグを つけました。',
+    '保護者メニューの「問題を追加」も、新しい 単元に 対応しました。',
+  ]},
+  {version:'1.6', date:'2026-09-27', notes:[
+    '保護者メニュー→設定に「山登り・ランクを 直す」を 追加しました。データが 消えた時などに、歩数と 頂上回数を 手動で 直せます。',
+  ]},
+  {version:'1.5', date:'2026-09-27', notes:[
+    'データが 消えにくいように、クラウド（このアプリの データベース）にも 自動で 保存するように しました。',
+    '保護者メニュー→設定に「バックアップを 保存／読みこむ」を 追加しました。JSONファイルとして 手元にも 残せます。',
+    'クラウド同期の 状態を、設定画面で 確認できるように しました。',
+  ]},
+  {version:'1.4', date:'2026-09-27', notes:[
+    '正解・不正解のときに 音が 鳴るように しました。',
+    '間違えても その場で 解き直せるように しました。正解すれば 加点、あと '+2+'回 まで やり直せます。',
+    'この「バージョン履歴」を せつめい書に 追加しました。',
+  ]},
+  {version:'1.3', notes:[
+    '問題を といている時に 使える「筆算メモ」を 追加しました（指や Apple Pencil で 書けます）。',
+  ]},
+  {version:'1.2', notes:[
+    '問題数の 選択肢から「10問」を なくし、20問・30問だけに しました。',
+  ]},
+  {version:'1.1', notes:[
+    '「チケット記録」（もらった・つかった 記録を 日付つきで 見られる きろく）を 追加しました。',
+    '「せつめい書（つかいかた）」画面を 追加しました。',
+  ]},
+  {version:'1.0', notes:[
+    'かけ算・わり算・約数系の れんしゅう、動画チケット・山登り・ランクの ご褒美しくみ、保護者メニューを リリースしました。',
+  ]},
+];
+const MAX_ATTEMPTS = 3;
+
+/* ============ subjects meta ============ */
+const SUBJECTS = {
+  mul:{name:'かけ算', sub:'2けた × 1けた', emoji:'✖️', grad:true},
+  div:{name:'わり算', sub:'÷ 1けた', emoji:'➗', grad:true},
+  num:{name:'約数・公約数', sub:'最大公約数もあるよ', emoji:'🔢'},
+  evenodd:{name:'偶数と奇数', sub:'2で わりきれるかな？', emoji:'🎲', tag:'卒業ずみ', retired:true, grad:true},
+  multiples:{name:'倍数・公倍数', sub:'最小公倍数もあるよ', emoji:'🔁', tag:'復習'},
+  divfrac:{name:'割り算と分数', sub:'わり算を 分数で 表そう', emoji:'🍕'},
+  fracdec:{name:'分数と小数', sub:'分数⇔小数、約分も', emoji:'🔀'},
+  fracaddsub:{name:'分数のたし算・ひき算', sub:'分母がちがう分数も 通分して', emoji:'➕'},
+  avg:{name:'平均', sub:'平均を もとめよう', emoji:'📊'},
+  unit:{name:'単位', sub:'kg・g・km・m・L の かんけい', emoji:'⚖️'},
+  perunit:{name:'単位量あたり', sub:'1あたりの 大きさ・こみぐあい', emoji:'🧮'},
+  speed:{name:'速さ', sub:'速さ・道のり・時間', emoji:'🚄'},
+  area:{name:'三角形・四角形の面積', sub:'三角形・平行四辺形・台形・ひし形', emoji:'📐'},
+  decdiv:{name:'小数のわり算', sub:'わり算を 小数・分数で 表そう', emoji:'➗'},
+};
+
+/* ============ app view state (not persisted) ============ */
+let V = { view:'home', pickSubject:null, pickLen:20, session:null, parentStage:'gate', pinInput:'', historyOpen:false, toast:null };
+
+/* ============ session generation ============ */
+function genSessionProblems(subject, total){
+  const list = [];
+  const customPool = (S.custom[subject]||[]).slice();
+  shuffle(customPool);
+  const customCount = Math.min(customPool.length, Math.max(2, Math.floor(total*0.25)));
+  for(let i=0;i<customCount;i++){
+    const c = customPool[i];
+    if(subject==='mul') list.push({type:'mul', a:c.a, b:c.b, ans:c.a*c.b, custom:true});
+    else if(subject==='div') list.push({type:'div', a:c.a, b:c.b, q:Math.floor(c.a/c.b), r:c.a%c.b, custom:true});
+    else if(subject==='num'){
+      if(c.kind==='divisors'){ const nums=Array.from({length:c.n},(_,i)=>i+1); list.push({type:'divisors', n:c.n, nums, ans:divisorsOf(c.n), custom:true}); }
+      else if(c.kind==='common'){ const da=divisorsOf(c.a); const set=new Set(divisorsOf(c.b)); const m=Math.min(c.a,c.b); const nums=Array.from({length:m},(_,i)=>i+1); list.push({type:'common', a:c.a, b:c.b, nums, ans:da.filter(x=>set.has(x)), custom:true}); }
+      else if(c.kind==='gcd') list.push({type:'gcd', a:c.a, b:c.b, ans:gcd(c.a,c.b), custom:true});
+    }
+    else if(subject==='evenodd'){
+      list.push({type:'parity', n:c.n, ans:(c.n%2===0?'even':'odd'), custom:true});
+    }
+    else if(subject==='multiples'){
+      if(c.kind==='multiples'){ const limit=Math.max(24,Math.min(60,c.n*8)); const nums=Array.from({length:limit},(_,i)=>i+1); list.push({type:'multiples', n:c.n, nums, ans:nums.filter(x=>x%c.n===0), custom:true}); }
+      else if(c.kind==='commonMultiples'){ const l=lcm(c.a,c.b); const limit=Math.max(24,Math.min(90,l*3)); const nums=Array.from({length:limit},(_,i)=>i+1); list.push({type:'commonMultiples', a:c.a, b:c.b, nums, ans:nums.filter(x=>x%c.a===0 && x%c.b===0), custom:true}); }
+      else if(c.kind==='lcm') list.push({type:'lcm', a:c.a, b:c.b, ans:lcm(c.a,c.b), custom:true});
+    }
+    else if(subject==='divfrac'){
+      list.push({type:'divToFrac', a:c.a, b:c.b, ansN:c.a, ansD:c.b, custom:true});
+    }
+    else if(subject==='fracdec'){
+      const simp = simplifyFrac(c.n, c.d);
+      list.push({type:'fracSimplify', n:c.n, d:c.d, ansN:simp.n, ansD:simp.d, custom:true});
+    }
+    else if(subject==='fracaddsub'){
+      const L = lcm(c.d1, c.d2);
+      const num1 = c.n1*(L/c.d1), num2 = c.n2*(L/c.d2);
+      const resNum = c.op==='add' ? num1+num2 : num1-num2;
+      const simp = simplifyFrac(Math.max(resNum,0), L);
+      list.push({type:c.op==='add'?'fracAdd':'fracSub', n1:c.n1, d1:c.d1, n2:c.n2, d2:c.d2, ansN:simp.n, ansD:simp.d, custom:true});
+    }
+    else if(subject==='avg'){
+      const total = c.nums.reduce((s,v)=>s+v,0);
+      list.push({type:'avgFind', nums:c.nums.slice(), ans:total/c.nums.length, custom:true});
+    }
+    else if(subject==='perunit' || subject==='speed' || subject==='area' || subject==='decdiv'){
+      list.push({type:'wordNum', subj:subject, html:escText(c.text), label:escText(c.label||''), ans:c.ans, dec:!Number.isInteger(c.ans), hint:escText(c.hint||('こたえは '+c.ans+' だよ')), custom:true});
+    }
+    else if(subject==='unit'){
+      const uf = unitFactor(c.from, c.to);
+      if(uf){
+        const ans = uf.dir==='toSmall' ? c.val*uf.f : Number((c.val/uf.f).toFixed(4));
+        list.push({type:'unitConv', mode:uf.dir, val:c.val, from:c.from, to:c.to, f:uf.f, ans, dec:!Number.isInteger(ans), custom:true});
+      }
+    }
+  }
+  const remain = total - list.length;
+  let hasRemField = false;
+  if(subject==='mul'){
+    const w = mulWeightsForStage(S.sessionCounts.mul);
+    for(let i=0;i<remain;i++) list.push(genMul(weightedPick(w)));
+  } else if(subject==='div'){
+    const w = divWeightsForStage(S.sessionCounts.div);
+    hasRemField = divHasRemainderField(w);
+    for(let i=0;i<remain;i++) list.push(genDivProblem(weightedPick(w)));
+  } else if(subject==='num'){
+    const range = numRangeForStage(S.sessionCounts.num);
+    for(let i=0;i<remain;i++){
+      const kind = weightedPick({divisors:4, common:3, gcd:3});
+      if(kind==='divisors') list.push(genDivisorsProblem(range.single));
+      else if(kind==='common') list.push(genCommonProblem(range.pair));
+      else list.push(genGcdProblem(range.pair));
+    }
+  } else if(subject==='evenodd'){
+    const range = evenOddRangeForStage(S.sessionCounts.evenodd);
+    for(let i=0;i<remain;i++){
+      const kind = weightedPick({parityPick:6, paritySelect:4});
+      list.push(kind==='parityPick' ? genParityPick(range) : genParitySelect(range));
+    }
+  } else if(subject==='multiples'){
+    const params = multiplesStageParams(S.sessionCounts.multiples);
+    for(let i=0;i<remain;i++){
+      const kind = weightedPick({multiples:4, commonMultiples:3, lcm:3});
+      if(kind==='multiples') list.push(genMultiplesProblem(params));
+      else if(kind==='commonMultiples') list.push(genCommonMultiplesProblem(params));
+      else list.push(genLcmProblem(params));
+    }
+  } else if(subject==='divfrac'){
+    const params = divfracStageParams(S.sessionCounts.divfrac);
+    for(let i=0;i<remain;i++){
+      const kind = weightedPick({divToFrac:4, improperToMixed:3, mixedToImproper:3});
+      if(kind==='divToFrac') list.push(genDivToFrac(params));
+      else if(kind==='improperToMixed') list.push(genImproperToMixed(params));
+      else list.push(genMixedToImproper(params));
+    }
+  } else if(subject==='fracdec'){
+    const params = fracdecStageParams(S.sessionCounts.fracdec);
+    for(let i=0;i<remain;i++){
+      const kind = weightedPick({fracToDecimal:4, decimalToFrac:3, fracSimplify:3});
+      if(kind==='fracToDecimal') list.push(genFracToDecimal(params));
+      else if(kind==='decimalToFrac') list.push(genDecimalToFrac(params));
+      else list.push(genFracSimplify(params));
+    }
+  } else if(subject==='fracaddsub'){
+    const params = fracaddsubStageParams(S.sessionCounts.fracaddsub);
+    for(let i=0;i<remain;i++) list.push(genFracAddSub(params));
+  } else if(subject==='avg'){
+    const params = avgStageParams(S.sessionCounts.avg);
+    for(let i=0;i<remain;i++){
+      const kind = weightedPick(params.weights);
+      if(kind==='avgFind') list.push(genAvgFind(params));
+      else if(kind==='avgTotal') list.push(genAvgTotal(params));
+      else list.push(genAvgMissing(params));
+    }
+  } else if(subject==='perunit'){
+    const params = perunitStageParams(S.sessionCounts.perunit);
+    for(let i=0;i<remain;i++) list.push(genPerUnit(params));
+  } else if(subject==='speed'){
+    const params = speedStageParams(S.sessionCounts.speed);
+    for(let i=0;i<remain;i++) list.push(genSpeed(params));
+  } else if(subject==='area'){
+    const params = areaStageParams(S.sessionCounts.area);
+    for(let i=0;i<remain;i++) list.push(genArea(params));
+  } else if(subject==='decdiv'){
+    const params = decdivStageParams(S.sessionCounts.decdiv);
+    for(let i=0;i<remain;i++) list.push(genDecDiv(params));
+  } else if(subject==='unit'){
+    const params = unitStageParams(S.sessionCounts.unit);
+    for(let i=0;i<remain;i++) list.push(genUnitConv(params));
+  }
+  shuffle(list);
+  return { list, hasRemField };
+}
+
+/* ============ helpers ============ */
+function esc(s){ return String(s); }
+function fmtDate(ts){ const d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function rewardFor(subject){
+  if(SUBJECTS[subject] && SUBJECTS[subject].retired) return {min:0, step:0};
+  const o = (S.settings.subjectRewards||{})[subject] || {};
+  return { min: (o.min!=null ? Number(o.min) : S.settings.ticketPerSession), step: (o.step!=null ? Number(o.step) : 1) };
+}
+function fmtStep(n){ return Number.isInteger(n) ? String(n) : (Math.round(n*10)/10).toFixed(1); }
+function fmtSec(sec){ const m=Math.floor(sec/60), s=sec%60; return (m>0? m+'分':'')+s+'秒'; }
+function arrEq(a,b){ if(a.length!==b.length) return false; const sa=[...a].sort((x,y)=>x-y), sb=[...b].sort((x,y)=>x-y); return sa.every((v,i)=>v===sb[i]); }
+
+/* ============ mountain svg ============ */
+function mountainSVG(step, justSummit){
+  const pct = Math.min(step,30)/30;
+  const bodyColor = 'var(--line)';
+  const fillColor = 'var(--green)';
+  // simple triangular mountain with a fill level line
+  const h=80,w=110;
+  const peak=[w/2,4], left=[8,h-6], right=[w-8,h-6];
+  const fillY = (h-6) - pct*(h-10);
+  return '<svg class="mtn-svg" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">'
+    + '<polygon points="'+peak.join(',')+' '+left.join(',')+' '+right.join(',')+'" fill="none" stroke="'+ (justSummit?'#E6B800':'#9AA4B0') +'" stroke-width="2.5" stroke-linejoin="round"/>'
+    + '<clipPath id="clip"><polygon points="'+peak.join(',')+' '+left.join(',')+' '+right.join(',')+'"/></clipPath>'
+    + '<rect x="0" y="'+fillY+'" width="'+w+'" height="'+(h-fillY)+'" fill="'+fillColor+'" opacity="0.35" clip-path="url(#clip)"/>'
+    + (step>0 ? '<circle cx="'+(left[0]+(right[0]-left[0])*pct)+'" cy="'+(left[1]-(left[1]-peak[1])*pct)+'" r="4.5" fill="#E8770E"/>' : '')
+    + '<circle cx="'+peak[0]+'" cy="'+peak[1]+'" r="3" fill="'+(step>=30?'#E6B800':'#c7cdd5')+'"/>'
+    + '</svg>';
+}
+
+/* ============ RENDER ============ */
+const root = document.getElementById('app');
+function render(){ root.innerHTML = viewHTML(); attach(); updateMemoVisibility(); window.scrollTo(0,0); }
+
+function viewHTML(){
+  switch(V.view){
+    case 'home': return homeView();
+    case 'lenpick': return homeView(true);
+    case 'session': return sessionView();
+    case 'summary': return summaryView();
+    case 'history': return historyView();
+    case 'status': return statusView();
+    case 'exchange': return exchangeView();
+    case 'help': return helpView();
+    case 'parentGate': return parentGateView();
+    case 'parentPanel': return parentPanelView();
+    default: return homeView();
+  }
+}
+
+function headerBlock(){
+  const rn = rankName(S.summits);
+  return '<div class="header">'
+    +'<div class="top-row">'
+      +'<div><h1>さんすうトレーニング</h1><div class="sub">まいにち コツコツ 🎯　v'+APP_VERSION+'</div></div>'
+      +'<button class="iconbtn" data-act="openParent">⚙️</button>'
+    +'</div>'
+    +'<div class="dash">'
+      +'<div class="pill"><div class="v">'+S.tickets+'分</div><div class="l">動画チケット</div></div>'
+      +'<div class="pill"><div class="v">'+fmtStep(S.step)+' / 30</div><div class="l">山登り</div></div>'
+      +'<div class="pill"><div class="v">'+rn+'</div><div class="l">ランク</div></div>'
+    +'</div>'
+  +'</div>';
+}
+
+function streakCardHTML(){
+  const today = todayStr();
+  const gap = S.lastPracticeDate ? daysBetween(S.lastPracticeDate, today) : null;
+  const next = STREAK_MILESTONES.find(m=>m>S.streak);
+  let html = '<div class="section"><div class="section-title"><span class="bar"></span>🔥 れんぞく記録</div>';
+  html += '<div class="mountain-wrap">';
+  html += '<div style="display:flex; align-items:center; gap:14px;">';
+  html += '<div style="font-size:38px;">🔥</div>';
+  html += '<div style="flex:1;">';
+  html += '<div style="font-weight:800; font-size:19px;">'+S.streak+'日 れんぞく</div>';
+  html += '<div class="muted">さいこう記録 '+S.bestStreak+'日'+(next? '　・　あと '+(next-S.streak)+'日で ボーナス':'')+'</div>';
+  html += '</div></div>';
+  if(gap!=null && gap>=S.settings.decayAfterDays){
+    html += '<div style="margin-top:10px; padding:10px 12px; background:#F8DEDE; color:var(--red); border-radius:10px; font-size:12.5px; font-weight:700;">⚠️ '+gap+'日 おやすみ中。チケットが すこしずつ へっています。</div>';
+  } else if(gap!=null && gap>=1){
+    html += '<div style="margin-top:10px; padding:10px 12px; background:var(--yellow); color:#9A5B00; border-radius:10px; font-size:12.5px; font-weight:700;">今日は まだ れんしゅう してないよ！</div>';
+  }
+  html += '</div></div>';
+  return html;
+}
+
+function homeView(showLen){
+  let html = headerBlock();
+  html += streakCardHTML();
+  html += '<div class="section">'
+    +'<div class="section-title"><span class="bar"></span>れんしゅうを えらぼう</div>'
+    +'<div class="cards">'
+    + (()=>{
+        const card = ([key,meta])=>{
+          const tag = meta.tag ? '<span style="font-size:9.5px; font-weight:800; padding:2px 7px; border-radius:8px; background:var(--light); color:var(--gray); margin-left:6px; vertical-align:middle;">'+meta.tag+'</span>' : '';
+          const badge = S.badges[key] ? '<span class="badge-chip">🏆 かんぺき</span>' : '';
+          return '<div class="card" data-act="pickSubject" data-key="'+key+'">'
+            +'<div class="emoji">'+meta.emoji+'</div>'
+            +'<div class="body"><div class="t">'+meta.name+tag+badge+'</div><div class="d">'+meta.sub+'</div></div>'
+            +'<div class="arrow">›</div></div>';
+        };
+        const all = Object.entries(SUBJECTS).reverse();
+        const active = all.filter(([k,m])=>!m.grad), grads = all.filter(([k,m])=>m.grad);
+        let out = active.map(card).join('');
+        if(grads.length){
+          out += '<div class="card" data-act="toggleGrad" style="background:var(--light); box-shadow:none;">'
+            +'<div class="emoji">🎓</div>'
+            +'<div class="body"><div class="t">卒業した 科目（'+grads.length+'）</div><div class="d">'+(V.gradOpen?'タップして とじる':'タップして ひらく（'+grads.map(([k,m])=>m.name).join('・')+'）')+'</div></div>'
+            +'<div class="arrow" style="transform:rotate('+(V.gradOpen?90:0)+'deg);">›</div></div>';
+          if(V.gradOpen) out += grads.map(card).join('');
+        }
+        return out;
+      })()
+    +'</div></div>';
+
+  html += '<div class="section">'
+    +'<div class="section-title"><span class="bar"></span>山登りボード</div>'
+    +'<div class="mountain-wrap">'
+      +'<div class="mtn-row">'+mountainSVG(S.step)
+        +'<div class="mtn-info">'
+          +'<div class="rank">'+rankName(S.summits)+'（頂上 '+S.summits+' 回）</div>'
+          +'<div class="steps">あと '+fmtStep(30-S.step)+' 歩で 頂上！</div>'
+          +'<div class="progressbar"><div style="width:'+(S.step/30*100)+'%"></div></div>'
+        +'</div>'
+      +'</div>'
+    +'</div></div>';
+
+  html += '<div class="section row">'
+    +'<button class="btn secondary wide" data-act="openHistory">📖 きろく</button>'
+    +'<button class="btn secondary wide" data-act="openStatus">🏅 ステータス</button>'
+  +'</div>';
+  html += '<div class="section row">'
+    +'<button class="btn secondary wide" data-act="openHelp">📘 せつめい</button>'
+    +'<button class="btn secondary wide" data-act="openExchange">🎁 こうかん</button>'
+  +'</div>';
+
+  if(showLen && V.pickSubject){
+    const meta = SUBJECTS[V.pickSubject];
+    html += '<div class="overlay" data-overlay="len">'
+      +'<div class="sheet">'
+        +'<div class="closebar"></div>'
+        +'<h3>'+meta.emoji+' '+meta.name+' － 問題数を えらぼう</h3>'
+        +'<div class="len-options">'
+          + [20,30].map(n=>'<div class="len-opt'+(V.pickLen===n?' sel':'')+'" data-act="setLen" data-n="'+n+'"><div class="n">'+n+'問</div><div class="l">約'+Math.round(n*0.5)+'分</div></div>').join('')
+        +'</div>'
+        +(V.pickSubject==='unit' ? unitTableHTML() : (FORMULAS[V.pickSubject] ? formulaBoxHTML(V.pickSubject) : ''))
+        +'<div class="muted" style="margin-bottom:14px;">1回 やりきると、動画チケット ＋'+rewardFor(V.pickSubject).min+'分 と 山登り ＋'+fmtStep(rewardFor(V.pickSubject).step)+'歩！</div>'
+        +'<button class="btn wide" data-act="startSession">スタート！</button>'
+        +'<div style="height:8px;"></div>'
+        +'<button class="btn gray wide" data-act="closeSheet">やめる</button>'
+      +'</div></div>';
+  }
+  return html;
+}
+
+function backRow(title){
+  return '<div class="backrow"><button class="iconbtn" data-act="goHome">←</button><h2>'+title+'</h2></div>';
+}
+
+function statusView(){
+  let html = backRow('ステータスカード');
+  html += '<div class="mountain-wrap">';
+  html += '<div class="rank-track">' + RANK_NAMES.map((nm,i)=>{
+    const need = RANK_THRESH[i];
+    const done = S.summits>=need;
+    const isCurrent = rankIndex(S.summits)===i;
+    return '<div class="rank-node '+(done?'done':'')+' '+(isCurrent?'current':'')+'">'
+      +'<div class="circ">'+need+'</div><div class="name">'+nm+'</div></div>';
+  }).join('') + '</div>';
+  html += '<div class="muted">頂上に 着くたびに スタンプが たまるよ。ランクが 上がると、頂上ボーナスの チケットが 増える！</div>';
+  html += '</div>';
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>ボーナス早見表</div>';
+  html += RANK_NAMES.map((nm,i)=>'<div class="hist-item"><div class="l"><div class="t">'+nm+'（頂上 '+RANK_THRESH[i]+'回〜）</div></div><div class="r">＋'+S.settings.bonusByRank[i]+'分</div></div>').join('');
+  html += '</div>';
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>🏆 かんぺきバッジ</div>';
+  const badgeKeys = Object.keys(S.badges);
+  if(badgeKeys.length===0){
+    html += '<div class="mountain-wrap muted">まだ ないよ。同じ単元を 3回つづけて 正解率 90%以上で とれるよ。</div>';
+  } else {
+    html += Object.entries(SUBJECTS).filter(([k])=>S.badges[k]).map(([k,m])=>{
+      return '<div class="hist-item"><div class="l"><div class="t">🏆 '+m.emoji+' '+m.name+'</div><div class="d">'+fmtDate(S.badges[k].earnedAt)+'</div></div></div>';
+    }).join('');
+  }
+  html += '</div>';
+  return html;
+}
+
+function historyView(){
+  let html = backRow('きろく');
+  const tab = V.historyTab || 'practice';
+  html += '<div class="tabbar">'
+    + '<button class="'+(tab==='practice'?'on':'')+'" data-act="historyTab" data-t="practice">📖 れんしゅう記録</button>'
+    + '<button class="'+(tab==='ticket'?'on':'')+'" data-act="historyTab" data-t="ticket">🎬 チケット記録</button>'
+  + '</div>';
+  if(tab==='practice'){
+    if(S.history.length===0){
+      html += '<div class="muted" style="text-align:center; margin-top:30px;">まだ きろくが ないよ。れんしゅうを はじめよう！</div>';
+    } else {
+      const items = S.history.slice().reverse().slice(0,80);
+      html += items.map(h=>{
+        const meta = SUBJECTS[h.subject]||{name:h.subject,emoji:'📘'};
+        return '<div class="hist-item"><div class="l"><div class="t">'+meta.emoji+' '+meta.name+'　'+h.total+'問</div><div class="d">'+fmtDate(h.ts)+'　'+fmtSec(h.sec)+'</div></div><div class="r">'+h.correct+' / '+h.total+'</div></div>';
+      }).join('');
+    }
+  } else {
+    html += '<div class="muted" style="margin-bottom:10px;">今の チケット：<b style="color:var(--ink);">'+S.tickets+'分</b>　（＋がもらった分、－がつかった分だよ）</div>';
+    if(S.ledger.length===0){
+      html += '<div class="muted" style="text-align:center; margin-top:30px;">まだ 記録が ないよ。れんしゅうを やりきったり、動画を みたら 記録されるよ。</div>';
+    } else {
+      const items = S.ledger.slice().reverse().slice(0,100);
+      html += items.map(le=>ledgerItemHTML(le)).join('');
+    }
+  }
+  return html;
+}
+
+function exchangeView(){
+  const rate = pointValueFor(S.summits);
+  const rankNm = rankName(S.summits);
+  let html = backRow('🎁 こうかんひょう');
+  html += '<div class="mountain-wrap" style="text-align:center;">'
+    + '<div class="muted">今の ポイント</div>'
+    + '<div style="font-size:30px; font-weight:800; color:var(--blue);">'+S.tickets+' pt</div>'
+    + '<div class="muted" style="margin-top:4px;">今の ランク：'+rankNm+'（1pt＝'+rate+'円）</div>'
+  + '</div>';
+
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>ポイントで できること</div>';
+  html += '<div class="mountain-wrap" style="margin-bottom:10px;">'
+    + '<div style="font-weight:800; margin-bottom:4px;">🎬 動画を見る</div>'
+    + '<div class="muted">1ポイント ＝ 1分</div>'
+  + '</div>';
+  html += '<div class="mountain-wrap" style="margin-bottom:10px;">'
+    + '<div style="font-weight:800; margin-bottom:4px;">📱 アプリを ダウンロード</div>'
+    + '<div class="muted">100ポイント（きまった数）</div>'
+  + '</div>';
+  html += '<div class="mountain-wrap">'
+    + '<div style="font-weight:800; margin-bottom:4px;">🎁 ものを 買う</div>'
+    + '<div class="muted">1ポイント ＝ '+rate+'円（ランクが 上がると おとくに なるよ！）</div>'
+    + '<div class="muted" style="margin-top:6px;">例：1000円の ものなら <b style="color:var(--ink);">'+Math.ceil(1000/rate)+'ポイント</b></div>'
+  + '</div></div>';
+
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>ランクが 上がると こうかんレートが アップ！</div>';
+  html += '<div class="mountain-wrap">' + [['チャレンジ中', S.settings.pointValueChallenging]].concat(RANK_NAMES.map((nm,i)=>[nm, S.settings.pointValueByRank[i]])).map(([nm,v])=>{
+    const isCur = (nm===rankNm);
+    return '<div class="hist-item" style="'+(isCur?'border-color:var(--blue); background:var(--light);':'')+'"><div class="l"><div class="t">'+nm+(isCur?' ← 今':'')+'</div></div><div class="r">1pt＝'+v+'円</div></div>';
+  }).join('') + '</div></div>';
+  return html;
+}
+
+function helpView(){
+  let html = backRow('つかいかた・せつめい書');
+  const sections = [
+    ['✏️ 筆算メモって？', [
+      '問題を といている時、右下の ✏️ ボタンを おすと、メモ欄が 出てくるよ。',
+      '指や Apple Pencil で、筆算や 計算メモが 書けるよ。',
+      '「けしごむ」で 消したり、「ぜんぶけす」で まっさらに できるよ。',
+      'つぎの 問題に すすむと、メモは 自動で 新しく なるよ（前の 問題のメモは 消えるよ）。',
+    ]],
+    ['🎬 動画チケットって？', [
+      'れんしゅうを 1回 やりきると、動画チケットが もらえるよ（はじめは ＋15分）。',
+      '山に 登って 頂上に 着くと、ボーナスの チケットも もらえるよ。',
+      '動画を 見たら、おうちの人が「保護者メニュー→チケット」で「つかう」を おして、記録してね。',
+    ]],
+    ['🏔️ 山登りって？', [
+      'れんしゅうを 1回 やりきるたびに、山を 1歩 のぼるよ。',
+      '30歩 のぼると 頂上に 着いて、山は また 0歩から スタート！',
+      '頂上に 着いた回数が「きろく」に のこるよ。',
+    ]],
+    ['🏅 ランクって？', [
+      '頂上に 着いた 回数で、ランクが 上がるよ。',
+      'ブロンズ（1回）→ シルバー（3回）→ ゴールド（6回）→ プラチナ（10回）→ ダイヤモンド（15回）→ ダイヤモンドモア（21回）。',
+      'ランクが 上がると、頂上ボーナスの チケットが 増えるよ（ステータス画面で 確認できるよ）。',
+      'ランクが 上がると、「🎁 こうかん」で ものを 買う時の レートも おとくに なるよ。',
+    ]],
+    ['⚖️ たんいの まとめ', UNIT_RELS.map(r=>'1 '+r.big+' ＝ '+r.f+' '+r.small).concat(['「単位」の れんしゅうを はじめる前にも ひょうが 出るよ。'])],
+    ['🧮 単位量あたり・🚄 速さの 式', FORMULAS.perunit.concat(FORMULAS.speed)],
+    ['📐 面積の 公式', FORMULAS.area],
+    ['➗ 小数のわり算と分数', FORMULAS.decdiv],
+    ['🎁 こうかんって？', [
+      'ホーム画面の「🎁 こうかん」で、ポイントで できることが 見られるよ。',
+      '動画を 見る（1pt＝1分）、アプリを ダウンロードする（100pt）、ものを 買う（1pt＝何円かは ランクで かわるよ）の 3つが あるよ。',
+      'ものを 買う時は、保護者の方が「保護者メニュー→チケット」で 円の数字を 入れると、ポイントが 引かれるよ。',
+    ]],
+    ['🔥 れんぞく記録って？', [
+      '毎日 れんしゅうすると、れんぞく日数が 1日ずつ 増えるよ（1日に 何回やっても 1日分）。',
+      '3日・7日・14日…と つづくと、とくべつな ボーナスチケットが もらえるよ。',
+      '1日でも お休みすると、れんぞくは 0に もどるよ（でも さいこう記録は 消えないよ）。',
+      '何日か れんしゅうしないと、チケットが 少しずつ へっていくよ（へる量は 保護者メニューで 変えられるよ）。',
+    ]],
+    ['🏆 かんぺきバッジって？', [
+      '同じ単元を 3回 つづけて、正解率 90%以上に なると、その単元の「かんぺきバッジ」が もらえるよ。',
+      'バッジは 一度 とったら なくならないよ。ホーム画面の カードに 🏆マークが つくよ。',
+      'バッジを とった後も、その単元は ふつうに れんしゅう できるよ（ごほうびも 今までどおり）。',
+    ]],
+    ['📖 きろくの 見かた', [
+      '「れんしゅう記録」タブ：いつ、どの単元を、何問やって、何問 正解したかが 見られるよ。',
+      '「チケット記録」タブ：チケットを もらった時と つかった時の 記録が、日付つきで 見られるよ。',
+      '＋は もらった分、－は つかった分。数字の右の「分」が チケットの 分数だよ。',
+    ]],
+    ['👪 保護者の方へ', [
+      '右上の ⚙️ から「保護者メニュー」に 入れます（はじめて開く時に 暗証番号を 決めます）。',
+      '「問題を追加」：宿題などの 数字を、そのまま 練習問題に 追加できます。',
+      '「チケット」：動画を見た分を 引く／手動で 調整する ことができます（メモを つけると あとで 分かりやすいです）。',
+      '「設定」：1回あたりの チケット量や、ランクごとの ボーナスを 変えられます。',
+      'データは まず この iPad・この ブラウザに 保存され、使える 時は 自動で クラウドにも バックアップされます（設定画面で 状態を 確認できます）。',
+      '心配な時は、設定画面の「バックアップを 保存」で、JSONファイルとしても 残しておけます。',
+    ]],
+  ];
+  html += sections.map(([title, lines])=>{
+    return '<div class="section"><div class="section-title"><span class="bar"></span>'+title+'</div>'
+      + '<div class="mountain-wrap"><ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:8px;">'
+      + lines.map(l=>'<li style="font-size:13.5px; line-height:1.5;">'+l+'</li>').join('')
+      + '</ul></div></div>';
+  }).join('');
+  html += changelogHTML();
+  return html;
+}
+
+function changelogHTML(){
+  let html = '<div class="section"><div class="section-title"><span class="bar"></span>🆕 バージョン履歴</div>';
+  html += CHANGELOG.map(v=>{
+    return '<div class="mountain-wrap" style="margin-bottom:10px; padding:12px 16px;">'
+      + '<div style="font-weight:800; font-size:13px; color:var(--blue); margin-bottom:6px;">v'+v.version+(v.date?'　'+v.date:'')+'</div>'
+      + '<ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:5px;">'
+      + v.notes.map(n=>'<li style="font-size:12.5px; line-height:1.5;">'+n+'</li>').join('')
+      + '</ul></div>';
+  }).join('');
+  html += '</div>';
+  return html;
+}
+
+/* ---------- session ---------- */
+function startSession(subject, total){
+  const {list, hasRemField} = genSessionProblems(subject, total);
+  V.session = {
+    subject, total, idx:0, correct:0, startTs:Date.now(),
+    problems:list, hasRemField,
+    answers:{q:'', r:'', w:''}, selected:[], activeField:'q', checked:false, lastOk:null, lastMsg:'',
+    attempts:0, retryMsg:'',
+  };
+  V.view = 'session';
+  tapLogCount = 0;
+  logEvent('start', {s:subject, n:total, got:list.length});
+  clearMemo();
+  render();
+}
+
+function currentProblem(){ return V.session.problems[V.session.idx]; }
+
+function sessionView(){
+  const sess = V.session;
+  const p = currentProblem();
+  const meta = SUBJECTS[sess.subject];
+  let html = '<div class="session-top">'
+    + '<button class="iconbtn" data-act="quitSession" style="background:var(--light); color:var(--ink);">✕</button>'
+    + '<div class="name">'+meta.emoji+' '+meta.name+'</div>'
+    + '<div class="count">'+(sess.idx+1)+' / '+sess.total+'</div>'
+  + '</div>';
+  html += '<div class="probar"><div style="width:'+((sess.idx)/sess.total*100)+'%"></div></div>';
+
+  html += '<div class="problem-card">';
+  html += problemPromptHTML(p);
+  html += answerAreaHTML(p, sess);
+
+  if(sess.checked){
+    html += '<div class="feedback '+(sess.lastOk?'ok':'ng')+'">'
+      + (sess.lastOk ? '⭕ せいかい！' : '❌ ざんねん！')
+      + (sess.lastMsg ? '<div class="sub">'+sess.lastMsg+'</div>' : '')
+    + '</div>';
+  } else if(sess.retryMsg){
+    html += '<div class="feedback retry">🔁 '+sess.retryMsg+'</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="session-actions">';
+  if(!sess.checked){
+    html += '<button class="btn wide" data-act="checkAnswer">こたえ合わせ</button>';
+  } else {
+    html += '<button class="btn green wide" data-act="nextProblem">'+(sess.idx+1>=sess.total?'けっかを見る':'つぎへ')+'</button>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function problemPromptHTML(p){
+  if(p.type==='mul') return '<div class="problem-main">'+p.a+'<span class="op">×</span>'+p.b+'</div>';
+  if(p.type==='div') return '<div class="problem-main">'+p.a+'<span class="op">÷</span>'+p.b+'</div>';
+  if(p.type==='divisors') return '<div class="problem-main">'+p.n+' <span style="font-size:16px; color:var(--gray); font-weight:700;">の約数を ぜんぶ タップ</span></div>';
+  if(p.type==='common') return '<div class="problem-main">'+p.a+' と '+p.b+' <span style="font-size:16px; color:var(--gray); font-weight:700;">の公約数を ぜんぶ タップ</span></div>';
+  if(p.type==='gcd') return '<div class="problem-main">'+p.a+' と '+p.b+' <span style="font-size:16px; color:var(--gray); font-weight:700;">の最大公約数は？</span></div>';
+  if(p.type==='parity') return '<div class="problem-main">'+p.n+' <span style="font-size:16px; color:var(--gray); font-weight:700;">は 偶数？ 奇数？</span></div>';
+  if(p.type==='paritySelect') return '<div class="problem-main"><span style="font-size:19px;">'+(p.wantEven?'偶数':'奇数')+' を ぜんぶ タップ</span></div>';
+  if(p.type==='multiples') return '<div class="problem-main">'+p.n+' <span style="font-size:16px; color:var(--gray); font-weight:700;">の倍数を ぜんぶ タップ</span></div>';
+  if(p.type==='commonMultiples') return '<div class="problem-main">'+p.a+' と '+p.b+' <span style="font-size:16px; color:var(--gray); font-weight:700;">の公倍数を ぜんぶ タップ</span></div>';
+  if(p.type==='lcm') return '<div class="problem-main">'+p.a+' と '+p.b+' <span style="font-size:16px; color:var(--gray); font-weight:700;">の最小公倍数は？</span></div>';
+  if(p.type==='divToFrac') return '<div class="problem-main">'+p.a+' ÷ '+p.b+' <span style="font-size:16px; color:var(--gray); font-weight:700;">を 分数で 表すと？</span></div>';
+  if(p.type==='improperToMixed') return '<div class="problem-main">'+p.a+'/'+p.d+' <span style="font-size:16px; color:var(--gray); font-weight:700;">（仮分数）を 帯分数に すると？</span></div>';
+  if(p.type==='mixedToImproper') return '<div class="problem-main">'+p.whole+' と '+p.n+'/'+p.d+' <span style="font-size:16px; color:var(--gray); font-weight:700;">（帯分数）を 仮分数に すると？</span></div>';
+  if(p.type==='fracToDecimal') return '<div class="problem-main">'+p.n+'/'+p.d+' <span style="font-size:16px; color:var(--gray); font-weight:700;">を 小数に すると？</span></div>';
+  if(p.type==='decimalToFrac') return '<div class="problem-main">'+p.dec+' <span style="font-size:16px; color:var(--gray); font-weight:700;">を 分数に すると？（約分した形で）</span></div>';
+  if(p.type==='fracSimplify') return '<div class="problem-main">'+p.n+'/'+p.d+' <span style="font-size:16px; color:var(--gray); font-weight:700;">を 約分すると？</span></div>';
+  if(p.type==='fracAdd') return '<div class="problem-main">'+p.n1+'/'+p.d1+' ＋ '+p.n2+'/'+p.d2+' <span style="font-size:16px; color:var(--gray); font-weight:700;">は？（約分した形で）</span></div>';
+  if(p.type==='fracSub') return '<div class="problem-main">'+p.n1+'/'+p.d1+' － '+p.n2+'/'+p.d2+' <span style="font-size:16px; color:var(--gray); font-weight:700;">は？（約分した形で）</span></div>';
+  if(p.type==='avgFind') return '<div class="problem-main" style="font-size:26px;">'+p.nums.join('、')+' <span style="font-size:16px; color:var(--gray); font-weight:700;">の平均は？</span></div>';
+  if(p.type==='avgTotal') return '<div class="problem-main" style="font-size:20px; line-height:1.6;">'+p.cnt+p.cntUnit+'の '+p.noun+'の 平均が <span style="color:var(--orange);">'+p.mean+p.unit+'</span> でした。<br>ぜんぶの 合計は？</div>';
+  if(p.type==='avgMissing') return '<div class="problem-main" style="font-size:20px; line-height:1.6;">テストの 点数は '+p.known.join('点、')+'点。<br>もう1回 うけて、'+(p.known.length+1)+'回の 平均を <span style="color:var(--orange);">'+p.target+'点</span> にするには、何点 とればいい？</div>';
+  if(p.type==='wordNum') return '<div class="problem-main" style="font-size:19px; line-height:1.75;">'+p.html+'</div>';
+  if(p.type==='unitConv'){
+    const sm = 'font-size:16px; color:var(--gray); font-weight:700;';
+    if(p.extra!=null) return '<div class="problem-main" style="font-size:24px;">'+p.val+' '+p.from+' '+p.extra+' '+p.to+' <span style="'+sm+'">＝ □ '+p.to+'</span></div>';
+    return '<div class="problem-main">'+p.val+' '+p.from+' <span style="'+sm+'">＝ □ '+p.to+'</span></div>';
+  }
+  return '';
+}
+
+const MULTI_SELECT_TYPES = ['divisors','common','paritySelect','multiples','commonMultiples'];
+
+function answerAreaHTML(p, sess){
+  if(p.type==='wordNum'){
+    return '<div class="answer-fields">'
+      + '<div class="afield active"><div class="lab">こたえ'+(p.label?'（'+p.label+'）':'')+'</div><div class="val">'+(sess.answers.q||'&nbsp;')+'</div></div>'
+      + '</div>' + (sess.checked? '' : keypadHTML(!!p.dec));
+  }
+  if(p.type==='unitConv'){
+    return '<div class="answer-fields">'
+      + '<div class="afield active"><div class="lab">こたえ（'+p.to+'）</div><div class="val">'+(sess.answers.q||'&nbsp;')+'</div></div>'
+      + '</div>' + (sess.checked? '' : keypadHTML(!!p.dec));
+  }
+  if(p.type==='avgFind'){
+    return '<div class="answer-fields">'
+      + '<div class="afield active"><div class="lab">こたえ（小数もあるよ）</div><div class="val">'+(sess.answers.q||'&nbsp;')+'</div></div>'
+      + '</div>' + (sess.checked? '' : keypadHTML(true));
+  }
+  if(p.type==='avgTotal' || p.type==='avgMissing'){
+    return '<div class="answer-fields">'
+      + '<div class="afield active"><div class="lab">こたえ（'+(p.type==='avgMissing'?'点':'合計')+'）</div><div class="val">'+(sess.answers.q||'&nbsp;')+'</div></div>'
+      + '</div>' + (sess.checked? '' : keypadHTML());
+  }
+  if(p.type==='mul' || p.type==='gcd' || p.type==='lcm'){
+    return '<div class="answer-fields">'
+      + '<div class="afield active"><div class="lab">こたえ</div><div class="val">'+(sess.answers.q||'&nbsp;')+'</div></div>'
+      + '</div>' + (sess.checked? '' : keypadHTML());
+  }
+  if(p.type==='div'){
+    let f = '<div class="answer-fields">'
+      + '<div class="afield '+(sess.activeField==='q'?'active':'')+'" data-act="setField" data-f="q"><div class="lab">商</div><div class="val">'+(sess.answers.q||'&nbsp;')+'</div></div>';
+    if(sess.hasRemField){
+      f += '<div class="afield '+(sess.activeField==='r'?'active':'')+'" data-act="setField" data-f="r"><div class="lab">あまり</div><div class="val">'+(sess.answers.r||'&nbsp;')+'</div></div>';
+    }
+    f += '</div>';
+    return f + (sess.checked? '' : keypadHTML());
+  }
+  if(p.type==='parity'){
+    return '<div class="parity-btns">'
+      + '<button class="parity-btn '+(sess.answers.q==='even'?'sel':'')+'" data-act="setParity" data-v="even">偶数</button>'
+      + '<button class="parity-btn '+(sess.answers.q==='odd'?'sel':'')+'" data-act="setParity" data-v="odd">奇数</button>'
+    + '</div>';
+  }
+  if(MULTI_SELECT_TYPES.includes(p.type)){
+    let chips = '<div class="numgrid'+(sess.checked?' locked':'')+'">';
+    for(const v of p.nums){
+      chips += '<div class="numchip '+(sess.selected.includes(v)?'sel':'')+'" data-act="toggleChip" data-n="'+v+'">'+v+'</div>';
+    }
+    chips += '</div>';
+    return chips;
+  }
+  if(p.type==='divToFrac' || p.type==='decimalToFrac' || p.type==='fracSimplify' || p.type==='mixedToImproper' || p.type==='fracAdd' || p.type==='fracSub'){
+    return '<div class="answer-fields">'
+      + '<div class="afield '+(sess.activeField==='q'?'active':'')+'" data-act="setField" data-f="q"><div class="lab">分子</div><div class="val">'+(sess.answers.q||'&nbsp;')+'</div></div>'
+      + '<div class="afield '+(sess.activeField==='r'?'active':'')+'" data-act="setField" data-f="r"><div class="lab">分母</div><div class="val">'+(sess.answers.r||'&nbsp;')+'</div></div>'
+      + '</div>' + (sess.checked? '' : keypadHTML());
+  }
+  if(p.type==='improperToMixed'){
+    return '<div class="answer-fields">'
+      + '<div class="afield '+(sess.activeField==='w'?'active':'')+'" data-act="setField" data-f="w"><div class="lab">整数</div><div class="val">'+(sess.answers.w||'&nbsp;')+'</div></div>'
+      + '<div class="afield '+(sess.activeField==='q'?'active':'')+'" data-act="setField" data-f="q"><div class="lab">分子</div><div class="val">'+(sess.answers.q||'&nbsp;')+'</div></div>'
+      + '<div class="afield '+(sess.activeField==='r'?'active':'')+'" data-act="setField" data-f="r"><div class="lab">分母</div><div class="val">'+(sess.answers.r||'&nbsp;')+'</div></div>'
+      + '</div>' + (sess.checked? '' : keypadHTML());
+  }
+  if(p.type==='fracToDecimal'){
+    return '<div class="answer-fields">'
+      + '<div class="afield active"><div class="lab">こたえ（小数）</div><div class="val">'+(sess.answers.q||'&nbsp;')+'</div></div>'
+      + '</div>' + (sess.checked? '' : keypadHTML(true));
+  }
+  return '';
+}
+function keypadHTML(allowDecimal){
+  const keys = allowDecimal ? [1,2,3,4,5,6,7,8,9,'del',0,'.'] : [1,2,3,4,5,6,7,8,9,'del',0,'ok'];
+  return '<div class="keypad">' + keys.map(k=>{
+    if(k==='del') return '<button class="del" data-act="key" data-k="del">⌫</button>';
+    if(k==='ok') return '<button data-act="key" data-k="ok" style="background:var(--light);">OK</button>';
+    if(k==='.') return '<button data-act="key" data-k="." style="background:var(--light);">.</button>';
+    return '<button data-act="key" data-k="'+k+'">'+k+'</button>';
+  }).join('') + '</div>';
+}
+
+function evaluateAnswer(p, sess){
+  let ok = false, msg = '';
+  if(p.type==='mul'){ ok = Number(sess.answers.q)===p.ans; if(!ok) msg = 'こたえは '+p.ans+' だよ'; }
+  else if(p.type==='gcd'){ ok = Number(sess.answers.q)===p.ans; if(!ok) msg = '最大公約数は '+p.ans+' だよ'; }
+  else if(p.type==='lcm'){ ok = Number(sess.answers.q)===p.ans; if(!ok) msg = '最小公倍数は '+p.ans+' だよ'; }
+  else if(p.type==='div'){
+    const qOk = Number(sess.answers.q)===p.q;
+    const rOk = sess.hasRemField ? Number(sess.answers.r||0)===p.r : true;
+    ok = qOk && rOk;
+    if(!ok) msg = 'こたえは '+p.q + (sess.hasRemField? ' あまり '+p.r : '') + ' だよ';
+  }
+  else if(p.type==='divisors'){ ok = arrEq(sess.selected, p.ans); if(!ok) msg = '約数は '+p.ans.join(', ')+' だよ'; }
+  else if(p.type==='common'){ ok = arrEq(sess.selected, p.ans); if(!ok) msg = '公約数は '+p.ans.join(', ')+' だよ'; }
+  else if(p.type==='parity'){ ok = sess.answers.q===p.ans; if(!ok) msg = 'こたえは '+(p.ans==='even'?'偶数':'奇数')+' だよ'; }
+  else if(p.type==='paritySelect'){ ok = arrEq(sess.selected, p.ans); if(!ok) msg = (p.wantEven?'偶数':'奇数')+'は '+p.ans.join(', ')+' だよ'; }
+  else if(p.type==='multiples'){ ok = arrEq(sess.selected, p.ans); if(!ok) msg = p.n+'の倍数は '+p.ans.join(', ')+' だよ'; }
+  else if(p.type==='commonMultiples'){ ok = arrEq(sess.selected, p.ans); if(!ok) msg = '公倍数は '+p.ans.join(', ')+' だよ'; }
+  else if(p.type==='divToFrac'){ ok = Number(sess.answers.q)===p.ansN && Number(sess.answers.r)===p.ansD; if(!ok) msg = 'こたえは '+p.ansN+'/'+p.ansD+' だよ'; }
+  else if(p.type==='improperToMixed'){ ok = Number(sess.answers.w)===p.ansWhole && Number(sess.answers.q)===p.ansN && Number(sess.answers.r)===p.ansD; if(!ok) msg = 'こたえは '+p.ansWhole+' と '+p.ansN+'/'+p.ansD+' だよ'; }
+  else if(p.type==='mixedToImproper'){ ok = Number(sess.answers.q)===p.ansN && Number(sess.answers.r)===p.ansD; if(!ok) msg = 'こたえは '+p.ansN+'/'+p.ansD+' だよ'; }
+  else if(p.type==='fracToDecimal'){ ok = Math.abs(Number(sess.answers.q) - p.ans) < 1e-9; if(!ok) msg = 'こたえは '+p.ans+' だよ'; }
+  else if(p.type==='decimalToFrac'){ ok = Number(sess.answers.q)===p.ansN && Number(sess.answers.r)===p.ansD; if(!ok) msg = 'こたえは '+p.ansN+'/'+p.ansD+' だよ（約分した形）'; }
+  else if(p.type==='fracSimplify'){ ok = Number(sess.answers.q)===p.ansN && Number(sess.answers.r)===p.ansD; if(!ok) msg = 'こたえは '+p.ansN+'/'+p.ansD+' だよ'; }
+  else if(p.type==='fracAdd' || p.type==='fracSub'){ ok = Number(sess.answers.q)===p.ansN && Number(sess.answers.r)===p.ansD; if(!ok) msg = 'こたえは '+p.ansN+'/'+p.ansD+' だよ'; }
+  else if(p.type==='avgFind'){
+    const v = Number(sess.answers.q);
+    ok = sess.answers.q!=='' && !isNaN(v) && Math.abs(v - p.ans) < 1e-9;
+    if(!ok){ const sum = p.nums.reduce((s,x)=>s+x,0); msg = '合計 '+sum+' ÷ '+p.nums.length+'こ ＝ '+p.ans+' だよ'; }
+  }
+  else if(p.type==='wordNum'){
+    const v = Number(sess.answers.q);
+    ok = sess.answers.q!=='' && !isNaN(v) && Math.abs(v - p.ans) < 1e-9;
+    if(!ok) msg = p.hint || ('こたえは '+p.ans+' だよ');
+  }
+  else if(p.type==='unitConv'){
+    const v = Number(sess.answers.q);
+    ok = sess.answers.q!=='' && !isNaN(v) && Math.abs(v - p.ans) < 1e-9;
+    if(!ok) msg = unitHintMsg(p);
+  }
+  else if(p.type==='avgTotal'){ ok = Number(sess.answers.q)===p.ans; if(!ok) msg = '合計 ＝ 平均 × 回数 ＝ '+p.mean+' × '+p.cnt+' ＝ '+p.ans+' だよ'; }
+  else if(p.type==='avgMissing'){ ok = Number(sess.answers.q)===p.ans; if(!ok) msg = '全部の合計は '+p.target+'×'+(p.known.length+1)+'＝'+p.total+'。いままでの合計 '+p.sumKnown+' を ひいて '+p.ans+'点 だよ'; }
+  return {ok, msg};
+}
+
+const GRAD_MIN_SESSIONS = 3;
+const GRAD_ACCURACY = 0.9;
+function checkGraduation(subject){
+  if(S.badges[subject]) return false;
+  const recent = S.history.filter(h=>h.subject===subject).slice(-GRAD_MIN_SESSIONS);
+  if(recent.length < GRAD_MIN_SESSIONS) return false;
+  const allGood = recent.every(h => (h.correct/h.total) >= GRAD_ACCURACY);
+  if(allGood){ S.badges[subject] = {earnedAt: Date.now()}; return true; }
+  return false;
+}
+
+function checkAnswer(){
+  const sess = V.session; const p = currentProblem();
+  const {ok, msg} = evaluateAnswer(p, sess);
+  if(ok){
+    sess.checked = true; sess.lastOk = true;
+    sess.lastMsg = sess.attempts>0 ? '解き直しで せいかい！ えらい！' : '';
+    sess.retryMsg = '';
+    sess.correct++;
+    playCorrectSound();
+  } else {
+    sess.attempts = (sess.attempts||0) + 1;
+    if(sess.attempts < MAX_ATTEMPTS){
+      playRetrySound();
+      const left = MAX_ATTEMPTS - sess.attempts;
+      sess.retryMsg = 'おしい！ もう一度 やってみよう（あと '+left+'回）';
+      sess.answers = {q:'', r:'', w:''}; sess.selected = []; sess.activeField='q';
+      // sess.checked stays false so the keypad / number grid stay usable
+    } else {
+      playRevealSound();
+      sess.checked = true; sess.lastOk = false; sess.lastMsg = msg; sess.retryMsg = '';
+    }
+  }
+  // the memo (pencil) panel is a fixed, high z-index overlay — if it's left open,
+  // it can sit on top of the "つぎへ/けっかを見る" button and swallow the tap.
+  // close it as soon as the answer is settled, since the next step doesn't need it.
+  if(sess.checked){ closeMemoPanel(); logEvent('checked', {i:sess.idx, ok:sess.lastOk, a:sess.attempts}); }
+  render();
+}
+
+function nextProblem(){
+  const sess = V.session;
+  logEvent('next', {i:sess.idx, of:sess.total});
+  if(sess.idx+1 >= sess.total){ finishSession(); return; }
+  sess.idx++;
+  sess.answers = {q:'', r:'', w:''}; sess.selected=[]; sess.activeField='q'; sess.checked=false; sess.lastOk=null; sess.lastMsg='';
+  sess.attempts = 0; sess.retryMsg = '';
+  clearMemo();
+  render();
+}
+
+function finishSession(){
+  const sess = V.session;
+  logEvent('finish_press', {has:!!sess, done:!!(sess&&sess.result)});
+  if(!sess || sess.result){ if(sess && sess.result){ V.view='summary'; render(); } return; }
+  try{ finishSessionCore(sess); logEvent('finish_ok', {pts:sess.result&&sess.result.ticketGain, bal:S.tickets}); }
+  catch(err){
+    console.error(err);
+    logEvent('finish_err', {m:String(err&&err.message||err).slice(0,120)});
+    // どこかで失敗しても、けっか画面には 必ず すすむ
+    try{ saveState(); }catch(e2){}
+    if(!sess.result) sess.result = {sec:Math.round((Date.now()-sess.startTs)/1000), ticketGain:0, stepGain:0, summitInfo:null, badgeEarned:false, streakMilestone:null};
+    V.view = 'summary'; closeMemoPanel(); render();
+  }
+}
+function finishSessionCore(sess){
+  const sec = Math.round((Date.now()-sess.startTs)/1000);
+  S.history.push({ts:Date.now(), subject:sess.subject, total:sess.total, correct:sess.correct, sec});
+  if(S.history.length>200) S.history = S.history.slice(-200);
+  S.sessionCounts[sess.subject] = (S.sessionCounts[sess.subject]||0) + 1;
+  const rw = rewardFor(sess.subject);
+  S.tickets += rw.min;
+  addLedger('earn', SUBJECTS[sess.subject].name+' れんしゅう（'+sess.total+'問, '+sess.correct+'せいかい）', rw.min);
+  let summitInfo = null;
+  S.step += rw.step;
+  if(S.step >= 30){
+    S.step = S.step - 30; S.summits += 1;
+    const bonus = bonusForSummit(S.summits, S.settings.bonusByRank);
+    S.tickets += bonus;
+    addLedger('bonus', '🏔️ 頂上ボーナス（'+rankName(S.summits)+' '+S.summits+'回目）', bonus);
+    summitInfo = {bonus, rank:rankName(S.summits), summits:S.summits};
+  }
+  const badgeEarned = checkGraduation(sess.subject);
+  const streakMilestone = updateStreak();
+  saveState();
+  V.session.result = {sec, ticketGain:rw.min, stepGain:rw.step, summitInfo, badgeEarned, streakMilestone};
+  V.view = 'summary';
+  closeMemoPanel();
+  render();
+  try{
+    if(summitInfo) playSummitSound();
+    if(badgeEarned) setTimeout(playBadgeSound, summitInfo?550:0);
+    if(streakMilestone) setTimeout(playStreakSound, (summitInfo?550:0)+(badgeEarned?450:0));
+  }catch(e){}
+}
+
+function summaryView(){
+  const sess = V.session, r = sess.result;
+  let html = '<div class="summary-card">';
+  html += '<div class="muted">やりきった！</div>';
+  html += '<div class="big">'+sess.correct+' / '+sess.total+'</div>';
+  html += '<div class="muted">かかった 時間　'+fmtSec(r.sec)+'</div>';
+  html += '<div class="reward-row">'
+    + '<div class="reward-pill"><div class="v">＋'+r.ticketGain+'分</div><div class="l">動画チケット</div></div>'
+    + '<div class="reward-pill"><div class="v">＋'+fmtStep(r.stepGain)+'歩</div><div class="l">山登り</div></div>'
+  + '</div>';
+  if(r.summitInfo){
+    html += '<div class="summit-banner">🏔️ 頂上 とうちょう！ ボーナス ＋'+r.summitInfo.bonus+'分<br>ランク: '+r.summitInfo.rank+'（'+r.summitInfo.summits+'回目）</div>';
+  }
+  if(r.badgeEarned){
+    const meta = SUBJECTS[sess.subject];
+    html += '<div class="badge-banner">🏆 '+meta.name+' かんぺきバッジを かくとく！<br><span style="font-weight:600; font-size:12px;">3回 つづけて 正解率 90%以上！ すごい！</span></div>';
+  }
+  if(r.streakMilestone){
+    html += '<div class="streak-banner">🔥 '+r.streakMilestone.days+'日 れんぞく れんしゅう！<br><span style="font-weight:600; font-size:12px;">ボーナス ＋'+r.streakMilestone.bonus+'分 ゲット！</span></div>';
+  }
+  html += '</div>';
+  html += '<div class="section"><button class="btn wide" data-act="goHome">ホームへ もどる</button></div>';
+  return html;
+}
+
+function quitSession(){
+  if(confirm('やめて ホームに もどる？ この回の チケットは もらえないよ。')){
+    V.view='home'; V.session=null; closeMemoPanel(); render();
+  }
+}
+
+/* ---------- parent gate & panel ---------- */
+function parentGateView(){
+  const hasPin = !!S.settings.pin;
+  let html = backRow('保護者メニュー');
+  html += '<div class="mountain-wrap" style="text-align:center;">';
+  if(!hasPin){
+    html += '<div class="muted" style="margin-bottom:6px;">はじめに、4けたの 暗証番号を 決めてね（保護者の方が 入力してください）</div>';
+  } else {
+    html += '<div class="muted">暗証番号を 入力してください</div>';
+  }
+  html += '<div class="pindots">' + [0,1,2,3].map(i=>'<div class="d '+(V.pinInput.length>i?'on':'')+'"></div>').join('') + '</div>';
+  html += '<div class="pinpad">' + [1,2,3,4,5,6,7,8,9,'del',0,'go'].map(k=>{
+    if(k==='del') return '<button data-act="pinKey" data-k="del">⌫</button>';
+    if(k==='go') return '<button data-act="pinKey" data-k="go" style="background:var(--blue); color:#fff;">OK</button>';
+    return '<button data-act="pinKey" data-k="'+k+'">'+k+'</button>';
+  }).join('') + '</div>';
+  html += '</div>';
+  return html;
+}
+
+function parentPanelView(){
+  let html = backRow('保護者メニュー');
+  html += '<div class="tabbar">' + [['add','問題を追加'],['ticket','チケット'],['settings','設定']].map(([k,l])=>'<button class="'+(V.parentTab===k?'on':'')+'" data-act="parentTab" data-t="'+k+'">'+l+'</button>').join('') + '</div>';
+  if(V.parentTab==='ticket') html += parentTicketHTML();
+  else if(V.parentTab==='settings') html += parentSettingsHTML();
+  else html += parentAddHTML();
+  return html;
+}
+
+function parentAddHTML(){
+  const subj = V.addSubject || 'mul';
+  let html = '<div class="mountain-wrap">';
+  html += '<div class="field"><label>単元</label><select data-act="addSubjectSel">'
+    + Object.entries(SUBJECTS).map(([k,m])=>'<option value="'+k+'" '+(subj===k?'selected':'')+'>'+m.name+'</option>').join('')
+  + '</select></div>';
+
+  if(subj==='mul'){
+    html += '<div class="row"><div class="field" style="flex:1;"><label>数①（2けた）</label><input type="number" id="add_a" placeholder="例: 23"></div>'
+      + '<div class="field" style="flex:1;"><label>数②（1けた）</label><input type="number" id="add_b" placeholder="例: 4"></div></div>';
+  } else if(subj==='div'){
+    html += '<div class="row"><div class="field" style="flex:1;"><label>わられる数</label><input type="number" id="add_a" placeholder="例: 84"></div>'
+      + '<div class="field" style="flex:1;"><label>わる数（1けた）</label><input type="number" id="add_b" placeholder="例: 4"></div></div>';
+  } else if(subj==='evenodd'){
+    html += '<div class="field"><label>数</label><input type="number" id="add_a" placeholder="例: 47"></div>';
+  } else if(subj==='divfrac'){
+    html += '<div class="row"><div class="field" style="flex:1;"><label>わられる数</label><input type="number" id="add_a" placeholder="例: 7"></div>'
+      + '<div class="field" style="flex:1;"><label>わる数</label><input type="number" id="add_b" placeholder="例: 3"></div></div>';
+  } else if(subj==='fracdec'){
+    html += '<div class="row"><div class="field" style="flex:1;"><label>分子</label><input type="number" id="add_a" placeholder="例: 6"></div>'
+      + '<div class="field" style="flex:1;"><label>分母</label><input type="number" id="add_b" placeholder="例: 8"></div></div>';
+  } else if(subj==='avg'){
+    html += '<div class="field"><label>数を カンマで 区切って 入力（平均を もとめる問題）</label><input type="text" id="add_nums" placeholder="例: 70,80,90,60"></div>';
+  } else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv'){
+    html += '<div class="field"><label>問題文</label><textarea id="add_text" rows="3" style="width:100%;" placeholder="例: 12m² の へやに 60人 います。1m² あたり 何人？"></textarea></div>';
+    html += '<div class="row"><div class="field" style="flex:1;"><label>こたえ（数・4文字まで）</label><input type="number" step="any" id="add_ans" placeholder="例: 5"></div>'
+      + '<div class="field" style="flex:1;"><label>たんい（こたえの 横に 出る）</label><input type="text" id="add_label" placeholder="例: 人"></div></div>';
+    html += '<div class="field"><label>まちがえた時の ひとこと（なくてもOK）</label><input type="text" id="add_hint" placeholder="例: 60÷12＝5 だよ"></div>';
+  } else if(subj==='unit'){
+    const opts = [];
+    UNIT_RELS.forEach(r=>{ opts.push(r.big+' → '+r.small); opts.push(r.small+' → '+r.big); });
+    html += '<div class="field"><label>たんいの へんかん</label><select id="add_unitrel">'
+      + opts.map(o=>'<option value="'+o+'">'+o+'</option>').join('') + '</select></div>';
+    html += '<div class="field"><label>数（もとの たんいの 数）</label><input type="number" id="add_a" placeholder="例: 3"></div>';
+  } else if(subj==='fracaddsub'){
+    html += '<div class="field"><label>式（＋ か －）</label><select id="add_op">'
+      + '<option value="add">＋（たし算）</option><option value="sub">－（ひき算）</option></select></div>';
+    html += '<div class="row"><div class="field" style="flex:1;"><label>分子①</label><input type="number" id="add_n1" placeholder="例: 1"></div>'
+      + '<div class="field" style="flex:1;"><label>分母①</label><input type="number" id="add_d1" placeholder="例: 2"></div></div>';
+    html += '<div class="row"><div class="field" style="flex:1;"><label>分子②</label><input type="number" id="add_n2" placeholder="例: 1"></div>'
+      + '<div class="field" style="flex:1;"><label>分母②</label><input type="number" id="add_d2" placeholder="例: 3"></div></div>';
+  } else if(subj==='multiples'){
+    html += '<div class="field"><label>問題の種類</label><select id="add_kind">'
+      + '<option value="multiples">倍数（1つの数）</option>'
+      + '<option value="commonMultiples">公倍数（2つの数）</option>'
+      + '<option value="lcm">最小公倍数（2つの数）</option>'
+    + '</select></div>';
+    html += '<div class="row" id="add_num_fields">'
+      + '<div class="field" style="flex:1;"><label>数①</label><input type="number" id="add_a" placeholder="例: 4"></div>'
+      + '<div class="field" style="flex:1;" id="add_b_wrap"><label>数②</label><input type="number" id="add_b" placeholder="例: 6"></div>'
+    + '</div>';
+  } else {
+    html += '<div class="field"><label>問題の種類</label><select id="add_kind">'
+      + '<option value="divisors">約数（1つの数）</option>'
+      + '<option value="common">公約数（2つの数）</option>'
+      + '<option value="gcd">最大公約数（2つの数）</option>'
+    + '</select></div>';
+    html += '<div class="row" id="add_num_fields">'
+      + '<div class="field" style="flex:1;"><label>数①</label><input type="number" id="add_a" placeholder="例: 24"></div>'
+      + '<div class="field" style="flex:1;" id="add_b_wrap"><label>数②</label><input type="number" id="add_b" placeholder="例: 36"></div>'
+    + '</div>';
+  }
+  html += '<button class="btn wide" data-act="addCustom" data-subj="'+subj+'">追加する</button>';
+  html += '</div>';
+
+  const list = S.custom[subj]||[];
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>追加した問題（'+list.length+'）</div>';
+  if(list.length===0) html += '<div class="muted">まだ ありません。上の フォームから 追加できます。</div>';
+  else html += list.map((c,i)=>{
+    let label='';
+    if(subj==='mul') label = c.a+' × '+c.b;
+    else if(subj==='div') label = c.a+' ÷ '+c.b;
+    else if(subj==='evenodd') label = c.n+' は 偶数？奇数？';
+    else if(subj==='divfrac') label = c.a+' ÷ '+c.b+' を分数で';
+    else if(subj==='fracdec') label = c.n+'/'+c.d+' を約分';
+    else if(subj==='fracaddsub') label = c.n1+'/'+c.d1+' '+(c.op==='add'?'＋':'－')+' '+c.n2+'/'+c.d2;
+    else if(subj==='avg') label = c.nums.join('、')+' の平均';
+    else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv') label = escText(String(c.text).slice(0,28)+(String(c.text).length>28?'…':''));
+    else if(subj==='unit') label = c.val+' '+c.from+' は 何 '+c.to+'？';
+    else if(subj==='multiples'){
+      if(c.kind==='multiples') label = c.n+' の倍数';
+      else if(c.kind==='commonMultiples') label = c.a+' と '+c.b+' の公倍数';
+      else label = c.a+' と '+c.b+' の最小公倍数';
+    }
+    else if(c.kind==='divisors') label = c.n+' の約数';
+    else if(c.kind==='common') label = c.a+' と '+c.b+' の公約数';
+    else label = c.a+' と '+c.b+' の最大公約数';
+    return '<div class="custom-list-item"><span>'+label+'</span><button data-act="delCustom" data-subj="'+subj+'" data-i="'+i+'">削除</button></div>';
+  }).join('');
+  html += '</div>';
+  return html;
+}
+
+function parentTicketHTML(){
+  let html = '<div class="mountain-wrap">';
+  html += '<div class="muted">今の チケット：<b style="color:var(--ink); font-size:16px;">'+S.tickets+' 分</b></div>';
+  html += '<div class="field" style="margin-top:12px;"><label>動画を 見た分を 引く（分）</label>'
+    + '<div class="row"><input type="number" id="use_min" placeholder="例: 15" style="flex:1;"><button class="btn orange" data-act="useTicket">見た！ つかう</button></div></div>';
+  html += '<div class="field"><label>メモ（何を 見たか・省略可）</label><input type="text" id="use_note" placeholder="例: アニメ 1話"></div>';
+  html += '<div class="field"><label>手動で 調整する（分・マイナスも可）</label>'
+    + '<div class="row"><input type="number" id="adj_min" placeholder="例: -10 や 20" style="flex:1;"><button class="btn secondary" data-act="adjTicket" style="white-space:nowrap;">調整する</button></div></div>';
+  html += '</div>';
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>🎁 ポイントで こうかん</div>';
+  html += '<div class="mountain-wrap">';
+  html += '<div class="field"><label>📱 アプリを ダウンロードした</label>'
+    + '<button class="btn orange wide" data-act="useAppDl">100ポイント つかう</button></div>';
+  html += '<div class="field"><label>🎁 ものを 買った（円）</label>'
+    + '<div class="row"><input type="number" id="goods_yen" placeholder="例: 1000" style="flex:1;"><button class="btn orange" data-act="useGoods" style="white-space:nowrap;">つかう</button></div></div>';
+  html += '<div class="field"><label>なにを 買ったか（省略可）</label><input type="text" id="goods_note" placeholder="例: ぬいぐるみ"></div>';
+  html += '<div class="muted">今の レート：1pt＝'+pointValueFor(S.summits)+'円（ランク：'+rankName(S.summits)+'）</div>';
+  html += '</div></div>';
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>さいきんの チケット記録</div>';
+  const recent = S.ledger.slice().reverse().slice(0,8);
+  if(recent.length===0){ html += '<div class="muted">まだ 記録が ないよ。</div>'; }
+  else html += recent.map(le=>ledgerItemHTML(le)).join('');
+  html += '<div class="muted" style="margin-top:6px;">ぜんぶの 記録は「きろく」→「チケット記録」タブで 見られるよ。</div>';
+  html += '</div>';
+  return html;
+}
+function ledgerItemHTML(le){
+  const plus = le.amount>=0;
+  return '<div class="hist-item"><div class="l"><div class="t">'+le.label+'</div><div class="d">'+fmtDate(le.ts)+'</div></div>'
+    + '<div class="r" style="color:'+(plus?'var(--green)':'var(--red)')+';">'+(plus?'＋':'')+le.amount+'分</div></div>';
+}
+
+function parentSettingsHTML(){
+  let html = '<div class="mountain-wrap">';
+  html += '<div class="muted" style="margin-bottom:6px;">1回 やりきった ときの ごほうび（単元ごと）</div>';
+  html += Object.entries(SUBJECTS).map(([k,m])=>{
+    if(m.retired){
+      return '<div class="row" style="align-items:center; margin-bottom:6px;">'
+        + '<div style="flex:1.3; font-size:13px; font-weight:700;">'+m.emoji+' '+m.name+'</div>'
+        + '<div class="muted" style="flex:2;">卒業ずみ（ごほうび なし）</div>'
+      + '</div>';
+    }
+    const r = rewardFor(k);
+    return '<div class="row" style="align-items:flex-end; margin-bottom:6px;">'
+      + '<div style="flex:1.3; font-size:13px; font-weight:700; padding-bottom:12px;">'+m.emoji+' '+m.name+'</div>'
+      + '<div class="field" style="flex:1;"><label>チケット（分）</label><input type="number" id="rw_min_'+k+'" min="0" value="'+r.min+'"></div>'
+      + '<div class="field" style="flex:1;"><label>山登り（歩）</label><input type="number" id="rw_step_'+k+'" min="0" step="0.5" value="'+r.step+'"></div>'
+    + '</div>';
+  }).join('');
+  html += '<div class="muted" style="margin:14px 0 6px;">🏔️ ランクごとの 頂上ボーナス（分）</div>';
+  html += RANK_NAMES.map((nm,i)=>{
+    return '<div class="row" style="align-items:center; margin-bottom:6px;">'
+      + '<div style="flex:1.3; font-size:13px; font-weight:700;">'+nm+'</div>'
+      + '<div class="field" style="flex:1; margin-bottom:0;"><input type="number" id="set_bonus_'+i+'" value="'+S.settings.bonusByRank[i]+'"></div>'
+    + '</div>';
+  }).join('');
+  html += '<div class="muted" style="margin:14px 0 6px;">🎁 ランクごとの ものと交換するレート（1pt＝何円）</div>';
+  html += '<div class="row" style="align-items:center; margin-bottom:6px;">'
+    + '<div style="flex:1.3; font-size:13px; font-weight:700;">チャレンジ中</div>'
+    + '<div class="field" style="flex:1; margin-bottom:0;"><input type="number" id="set_ptval_challenge" min="0" step="0.1" value="'+S.settings.pointValueChallenging+'"></div>'
+  + '</div>';
+  html += RANK_NAMES.map((nm,i)=>{
+    return '<div class="row" style="align-items:center; margin-bottom:6px;">'
+      + '<div style="flex:1.3; font-size:13px; font-weight:700;">'+nm+'</div>'
+      + '<div class="field" style="flex:1; margin-bottom:0;"><input type="number" id="set_ptval_'+i+'" min="0" step="0.1" value="'+S.settings.pointValueByRank[i]+'"></div>'
+    + '</div>';
+  }).join('');
+  html += '<div class="field" style="display:flex; align-items:center; gap:10px;">'
+    + '<input type="checkbox" id="set_sound" '+(S.settings.soundOn?'checked':'')+' style="width:20px; height:20px;">'
+    + '<label style="margin:0;">正解・不正解の 音を 鳴らす</label></div>';
+  html += '<div class="muted" style="margin:14px 0 6px;">🔥 れんぞく記録・お休み中の チケット</div>';
+  html += '<div class="row">'
+    + '<div class="field" style="flex:1;"><label>何日 お休みで へらす？</label><input type="number" id="set_decay_days" min="1" value="'+S.settings.decayAfterDays+'"></div>'
+    + '<div class="field" style="flex:1;"><label>1日あたり へる分</label><input type="number" id="set_decay_amount" min="0" value="'+S.settings.decayAmount+'"></div>'
+    + '<div class="field" style="flex:1;"><label>さいだい 何回まで</label><input type="number" id="set_decay_max" min="0" value="'+S.settings.decayMaxHits+'"></div>'
+  + '</div>';
+  html += '<button class="btn wide" data-act="saveSettings">保存する</button>';
+  html += '</div>';
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>☁️ データの まもりかた</div>';
+  html += '<div class="mountain-wrap">';
+  html += '<div id="cloudStatusLine" class="muted" style="margin-bottom:12px;">'+cloudStatusHTML()+'</div>';
+  html += '<div class="muted" style="margin-bottom:10px;">この iPad の 記録が 消えても 復元できるように、バックアップも 保存しておくのが おすすめです。</div>';
+  html += '<div class="row">'
+    + '<button class="btn secondary wide" data-act="exportBackup">📤 バックアップを 保存</button>'
+    + '<button class="btn secondary wide" data-act="importBackupPick">📥 バックアップを 読みこむ</button>'
+  + '</div>';
+  html += '<input type="file" id="importFileInput" accept="application/json,.json" style="display:none;">';
+  html += '</div></div>';
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>🩺 きろく（ログ）</div><div class="mountain-wrap">'
+    + '<div class="muted" style="margin-bottom:8px;">この端末で 何が 起きたかの きろくです（原因さがし用）。端末ID: '+DEV_ID+' ／ v'+APP_VERSION+'</div>'+logsHTML()+'</div></div>';
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>🏔️ 山登り・ランク・れんぞくを 直す</div>';
+  html += '<div class="mountain-wrap">';
+  html += '<div class="muted" style="margin-bottom:10px;">データが 消えた時などに、手動で 値を 直せます。ふだんは 使わなくて OK です。</div>';
+  html += '<div class="row">'
+    + '<div class="field" style="flex:1;"><label>山登りの 歩数（0〜29.5）</label><input type="number" id="fix_step" min="0" max="29.5" step="0.5" value="'+S.step+'"></div>'
+    + '<div class="field" style="flex:1;"><label>頂上に 着いた 回数</label><input type="number" id="fix_summits" min="0" value="'+S.summits+'"></div>'
+  + '</div>';
+  html += '<div class="row">'
+    + '<div class="field" style="flex:1;"><label>今の れんぞく日数</label><input type="number" id="fix_streak" min="0" value="'+S.streak+'"></div>'
+    + '<div class="field" style="flex:1;"><label>さいこう れんぞく記録</label><input type="number" id="fix_best_streak" min="0" value="'+S.bestStreak+'"></div>'
+  + '</div>';
+  html += '<button class="btn secondary wide" data-act="fixProgress">この 値に 直す</button>';
+  html += '</div></div>';
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>暗証番号</div>';
+  html += '<button class="btn secondary wide" data-act="changePin">暗証番号を 変える</button></div>';
+  html += '<div class="section"><div class="section-title"><span class="bar"></span>データ</div>';
+  html += '<button class="btn gray wide" data-act="resetProgress">山・ランク・きろくを リセット</button>';
+  html += '<div style="height:8px;"></div>';
+  html += '<button class="btn gray wide" data-act="resetAll" style="color:var(--red);">全データを 消去</button></div>';
+  return html;
+}
+
+/* ============ EVENT HANDLING ============ */
+function attach(){
+  root.querySelectorAll('[data-act]').forEach(el=>{
+    el.addEventListener('click', onAct);
+  });
+  const sel = root.querySelector('[data-act="addSubjectSel"]');
+  if(sel) sel.addEventListener('change', e=>{ V.addSubject = e.target.value; render(); });
+  const kindSel = root.querySelector('#add_kind');
+  if(kindSel) kindSel.addEventListener('change', e=>{
+    const bwrap = root.querySelector('#add_b_wrap');
+    if(bwrap) bwrap.style.display = (e.target.value==='divisors' || e.target.value==='multiples') ? 'none' : '';
+  });
+  const importInput = root.querySelector('#importFileInput');
+  if(importInput) importInput.addEventListener('change', e=>{
+    const file = e.target.files && e.target.files[0];
+    if(file) importBackupFile(file);
+  });
+}
+
+function onAct(e){
+  const el = e.currentTarget;
+  const act = el.dataset.act;
+  switch(act){
+    case 'openParent':
+      V.view='parentGate'; V.pinInput=''; render(); break;
+    case 'goHome':
+      V.view='home'; V.session=null; render(); break;
+    case 'openHistory': V.view='history'; V.historyTab = V.historyTab||'practice'; render(); break;
+    case 'openStatus': V.view='status'; render(); break;
+    case 'openExchange': V.view='exchange'; render(); break;
+    case 'openHelp': V.view='help'; render(); break;
+    case 'historyTab': V.historyTab = el.dataset.t; render(); break;
+    case 'pickSubject':
+      V.pickSubject = el.dataset.key; V.pickLen=20; V.view='lenpick'; render(); break;
+    case 'setLen': V.pickLen = Number(el.dataset.n); render(); break;
+    case 'closeSheet': V.view='home'; V.pickSubject=null; render(); break;
+    case 'startSession': startSession(V.pickSubject, V.pickLen); break;
+    case 'quitSession': quitSession(); break;
+    case 'checkAnswer': checkAnswer(); break;
+    case 'nextProblem': nextProblem(); break;
+    case 'setField': V.session.activeField = el.dataset.f; render(); break;
+    case 'setParity': { if(V.session.checked) break; V.session.answers.q = el.dataset.v; render(); break; }
+    case 'toggleChip': {
+      if(V.session.checked) break;
+      const n = Number(el.dataset.n);
+      const sel = V.session.selected;
+      const i = sel.indexOf(n);
+      if(i>=0) sel.splice(i,1); else sel.push(n);
+      render(); break;
+    }
+    case 'key': handleKey(el.dataset.k); break;
+    case 'pinKey': handlePinKey(el.dataset.k); break;
+    case 'toggleGrad': V.gradOpen = !V.gradOpen; render(); break;
+    case 'parentTab': V.parentTab = el.dataset.t; render(); break;
+    case 'addCustom': addCustomProblem(el.dataset.subj); break;
+    case 'delCustom': {
+      const subj = el.dataset.subj, i = Number(el.dataset.i);
+      S.custom[subj].splice(i,1); saveState(); render(); break;
+    }
+    case 'useTicket': {
+      const v = Number(document.getElementById('use_min').value||0);
+      const noteEl = document.getElementById('use_note');
+      const note = (noteEl && noteEl.value.trim()) ? noteEl.value.trim() : '動画を みた';
+      if(v>0){
+        S.tickets = Math.max(0, S.tickets - v);
+        addLedger('use', '📺 '+note, -v);
+        saveState();
+      }
+      render(); break;
+    }
+    case 'adjTicket': {
+      const v = Number(document.getElementById('adj_min').value||0);
+      if(v!==0){
+        S.tickets = Math.max(0, S.tickets + v);
+        addLedger('adjust', '🛠️ 保護者による 調整', v);
+        saveState();
+      }
+      render(); break;
+    }
+    case 'useAppDl': {
+      if(S.tickets < 100){ alert('ポイントが 足りません（あと '+(100-S.tickets)+'pt 必要）'); break; }
+      S.tickets -= 100;
+      addLedger('use', '📱 アプリDL', -100);
+      saveState(); render(); break;
+    }
+    case 'useGoods': {
+      const yen = Number(document.getElementById('goods_yen').value||0);
+      if(yen<=0){ alert('円を 入力してね'); break; }
+      const rate = pointValueFor(S.summits);
+      const pt = Math.ceil(yen/rate);
+      if(S.tickets < pt){ alert('ポイントが 足りません（あと '+(pt-S.tickets)+'pt 必要）'); break; }
+      const noteEl = document.getElementById('goods_note');
+      const note = (noteEl && noteEl.value.trim()) ? noteEl.value.trim() : 'もの';
+      if(!confirm(note+'（'+yen+'円）に '+pt+'pt つかいます。よろしいですか？')) break;
+      S.tickets -= pt;
+      addLedger('use', '🎁 '+note+'（'+yen+'円）', -pt);
+      saveState(); render(); break;
+    }
+    case 'saveSettings': {
+      const rewards = {};
+      Object.keys(SUBJECTS).forEach(k=>{
+        if(SUBJECTS[k].retired) return;
+        const mi = Number(document.getElementById('rw_min_'+k).value); const st = Number(document.getElementById('rw_step_'+k).value);
+        rewards[k] = {min: isNaN(mi)||mi<0 ? 15 : mi, step: isNaN(st)||st<0 ? 1 : Math.round(st*2)/2};
+      });
+      const bonuses = RANK_NAMES.map((_,i)=>Number(document.getElementById('set_bonus_'+i).value||0));
+      const ptvalChallenge = Math.max(0, Number(document.getElementById('set_ptval_challenge').value)||0.5);
+      const ptvalByRank = RANK_NAMES.map((_,i)=>{
+        const v = Number(document.getElementById('set_ptval_'+i).value);
+        return (isNaN(v)||v<0) ? S.settings.pointValueByRank[i] : v;
+      });
+      const soundOn = document.getElementById('set_sound').checked;
+      const decayDays = Math.max(1, Math.round(Number(document.getElementById('set_decay_days').value)||3));
+      const decayAmount = Math.max(0, Number(document.getElementById('set_decay_amount').value)||0);
+      const decayMax = Math.max(0, Math.round(Number(document.getElementById('set_decay_max').value)||0));
+      S.settings.subjectRewards = rewards; S.settings.bonusByRank = bonuses; S.settings.soundOn = soundOn;
+      S.settings.pointValueChallenging = ptvalChallenge; S.settings.pointValueByRank = ptvalByRank;
+      S.settings.decayAfterDays = decayDays; S.settings.decayAmount = decayAmount; S.settings.decayMaxHits = decayMax;
+      saveState();
+      V.toast='保存しました'; render(); break;
+    }
+    case 'changePin': S.settings.pin=null; saveState(); V.pinInput=''; V.view='parentGate'; render(); break;
+    case 'exportBackup': exportBackup(); break;
+    case 'importBackupPick': { const inp = document.getElementById('importFileInput'); if(inp) inp.click(); break; }
+    case 'fixProgress': {
+      let step = Math.round(Number(document.getElementById('fix_step').value)*2)/2;
+      let summits = Math.round(Number(document.getElementById('fix_summits').value));
+      let streak = Math.round(Number(document.getElementById('fix_streak').value));
+      let bestStreak = Math.round(Number(document.getElementById('fix_best_streak').value));
+      if(isNaN(step) || step<0) step=0; if(step>29.5) step=29.5;
+      if(isNaN(summits) || summits<0) summits=0;
+      if(isNaN(streak) || streak<0) streak=0;
+      if(isNaN(bestStreak) || bestStreak<0) bestStreak=0;
+      if(bestStreak < streak) bestStreak = streak;
+      S.step = step; S.summits = summits; S.streak = streak; S.bestStreak = bestStreak; saveState();
+      alert('山登り '+fmtStep(step)+'歩、頂上 '+summits+'回、れんぞく '+streak+'日に 直しました。');
+      render(); break;
+    }
+    case 'resetProgress': {
+      if(confirm('山・ランク・きろくを リセットします。よろしいですか？')){
+        S.step=0; S.summits=0; S.history=[]; S.sessionCounts={mul:0,div:0,num:0}; saveState(); render();
+      } break;
+    }
+    case 'resetAll': {
+      if(confirm('すべてのデータ（チケット・山・きろく・追加問題）を 消去します。元に戻せません。よろしいですか？')){
+        S = defaultState(); saveState(); V.view='home'; render();
+      } break;
+    }
+  }
+}
+
+function handleKey(k){
+  const sess = V.session; const f = sess.activeField;
+  let cur = sess.answers[f] || '';
+  if(k==='del') cur = cur.slice(0,-1);
+  else if(k==='ok') { checkAnswer(); return; }
+  else if(k==='.') { if(!cur.includes('.')) cur += '.'; }
+  else { if(cur.length < (cur.includes('.') ? 5 : 4)) cur += String(k); }
+  sess.answers[f] = cur;
+  render();
+}
+
+function handlePinKey(k){
+  const hasPin = !!S.settings.pin;
+  if(k==='del'){ V.pinInput = V.pinInput.slice(0,-1); render(); return; }
+  if(k==='go'){
+    if(!hasPin){
+      if(V.pinInput.length===4){ S.settings.pin = V.pinInput; saveState(); V.pinInput=''; V.view='parentPanel'; V.parentTab='add'; render(); }
+      return;
+    } else {
+      if(V.pinInput===S.settings.pin){ V.pinInput=''; V.view='parentPanel'; V.parentTab='add'; render(); }
+      else { V.pinInput=''; render(); alert('暗証番号が ちがいます'); }
+      return;
+    }
+  }
+  if(V.pinInput.length<4){ V.pinInput += String(k); render();
+    if(V.pinInput.length===4 && hasPin){
+      setTimeout(()=>{
+        if(V.pinInput===S.settings.pin){ V.pinInput=''; V.view='parentPanel'; V.parentTab='add'; render(); }
+        else { V.pinInput=''; render(); alert('暗証番号が ちがいます'); }
+      }, 120);
+    }
+  }
+}
+
+function addCustomProblem(subj){
+  const aEl = document.getElementById('add_a');
+  const a = aEl ? Number(aEl.value) : 0;
+  if(subj==='mul' || subj==='div'){
+    const b = Number(document.getElementById('add_b').value);
+    if(!a || !b){ alert('数字を 入力してね'); return; }
+    S.custom[subj].push({a,b});
+  } else if(subj==='evenodd'){
+    if(!a){ alert('数字を 入力してね'); return; }
+    S.custom.evenodd.push({n:a});
+  } else if(subj==='divfrac'){
+    const b = Number(document.getElementById('add_b').value);
+    if(!a || !b){ alert('数字を 入力してね'); return; }
+    S.custom.divfrac.push({a,b});
+  } else if(subj==='fracdec'){
+    const b = Number(document.getElementById('add_b').value);
+    if(!a || !b){ alert('数字を 入力してね'); return; }
+    S.custom.fracdec.push({n:a, d:b});
+  } else if(subj==='avg'){
+    const nums = document.getElementById('add_nums').value.split(/[,、，\s]+/).map(Number).filter(v=>!isNaN(v) && v>0 && String(v).trim()!=='');
+    if(nums.length < 2){ alert('数を 2こ いじょう 入力してね'); return; }
+    const mean = nums.reduce((s,v)=>s+v,0)/nums.length;
+    if(Math.abs(mean*10 - Math.round(mean*10)) > 1e-9){ alert('平均が 小数1けたまでで わりきれる 数に してね'); return; }
+    S.custom.avg.push({nums});
+  } else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv'){
+    const text = (document.getElementById('add_text').value||'').trim();
+    const ansRaw = document.getElementById('add_ans').value;
+    const ans = Number(ansRaw);
+    if(!text || ansRaw==='' || isNaN(ans) || ans<0){ alert('問題文と こたえを 入力してね'); return; }
+    if(String(ans).length>4){ alert('こたえは 4文字までに してね（例: 12.5）'); return; }
+    const label = (document.getElementById('add_label').value||'').trim().slice(0,8);
+    const hint = (document.getElementById('add_hint').value||'').trim().slice(0,80);
+    S.custom[subj].push({text:text.slice(0,200), ans, label, hint});
+  } else if(subj==='unit'){
+    const parts = document.getElementById('add_unitrel').value.split(' → ');
+    const uf = unitFactor(parts[0], parts[1]);
+    if(!uf || !(a>0)){ alert('数字を 入力してね'); return; }
+    const ans = uf.dir==='toSmall' ? a*uf.f : a/uf.f;
+    if(Math.abs(ans*100 - Math.round(ans*100)) > 1e-9 || String(Number(ans.toFixed(4))).length>4){ alert('こたえが 4けたいないで 小数2けたまでに なる 数に してね'); return; }
+    S.custom.unit.push({from:parts[0], to:parts[1], val:a});
+  } else if(subj==='fracaddsub'){
+    const op = document.getElementById('add_op').value;
+    const n1 = Number(document.getElementById('add_n1').value);
+    const d1 = Number(document.getElementById('add_d1').value);
+    const n2 = Number(document.getElementById('add_n2').value);
+    const d2 = Number(document.getElementById('add_d2').value);
+    if(!n1 || !d1 || !n2 || !d2){ alert('数字を 入力してね'); return; }
+    S.custom.fracaddsub.push({op, n1, d1, n2, d2});
+  } else if(subj==='multiples'){
+    const kind = document.getElementById('add_kind').value;
+    if(kind==='multiples'){
+      if(!a){ alert('数字を 入力してね'); return; }
+      S.custom.multiples.push({kind:'multiples', n:a});
+    } else {
+      const b = Number(document.getElementById('add_b').value);
+      if(!a || !b){ alert('数字を 入力してね'); return; }
+      S.custom.multiples.push({kind, a, b});
+    }
+  } else {
+    const kind = document.getElementById('add_kind').value;
+    if(kind==='divisors'){
+      if(!a){ alert('数字を 入力してね'); return; }
+      S.custom.num.push({kind:'divisors', n:a});
+    } else {
+      const b = Number(document.getElementById('add_b').value);
+      if(!a || !b){ alert('数字を 入力してね'); return; }
+      S.custom.num.push({kind, a, b});
+    }
+  }
+  saveState(); render();
+}
+
+/* ============ memo / scratchpad (Apple Pencil friendly) ============ */
+let memo = { open:false, tool:'pen', drawing:false, lastX:0, lastY:0, hasInk:false };
+let memoEls = null;
+
+function createMemoUI(){
+  const fab = document.createElement('button');
+  fab.id = 'memoFab'; fab.type = 'button'; fab.textContent = '✏️';
+  fab.addEventListener('click', ()=> openMemoPanel());
+  document.body.appendChild(fab);
+
+  const panel = document.createElement('div');
+  panel.id = 'memoPanel';
+  panel.innerHTML =
+    '<div id="memoToolbar">'
+      +'<div class="memo-title">✏️ 筆算メモ</div>'
+      +'<button type="button" data-tool="pen" class="on">✏️ ペン</button>'
+      +'<button type="button" data-tool="eraser">🧹 けしごむ</button>'
+      +'<button type="button" id="memoClearBtn" class="danger">🗑️ ぜんぶけす</button>'
+      +'<button type="button" id="memoCloseBtn">✕</button>'
+    +'</div>'
+    +'<div id="memoCanvasWrap">'
+      +'<canvas id="memoCanvas"></canvas>'
+      +'<div class="memo-hint" id="memoHint">ここに 指や Apple Pencil で<br>筆算してみよう</div>'
+    +'</div>';
+  document.body.appendChild(panel);
+
+  memoEls = {
+    fab, panel,
+    wrap: panel.querySelector('#memoCanvasWrap'),
+    canvas: panel.querySelector('#memoCanvas'),
+    hint: panel.querySelector('#memoHint'),
+    toolbar: panel.querySelector('#memoToolbar'),
+  };
+  memoEls.ctx = memoEls.canvas.getContext('2d');
+
+  memoEls.toolbar.querySelectorAll('button[data-tool]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      memo.tool = btn.dataset.tool;
+      memoEls.toolbar.querySelectorAll('button[data-tool]').forEach(b=>b.classList.toggle('on', b===btn));
+    });
+  });
+  panel.querySelector('#memoClearBtn').addEventListener('click', clearMemo);
+  panel.querySelector('#memoCloseBtn').addEventListener('click', closeMemoPanel);
+
+  const cv = memoEls.canvas;
+  cv.addEventListener('pointerdown', memoPointerDown);
+  cv.addEventListener('pointermove', memoPointerMove);
+  window.addEventListener('pointerup', memoPointerUp);
+  window.addEventListener('pointercancel', memoPointerUp);
+  window.addEventListener('resize', ()=>{ if(memo.open) sizeMemoCanvas(); });
+}
+
+function sizeMemoCanvas(){
+  const cv = memoEls.canvas, wrap = memoEls.wrap;
+  const dpr = window.devicePixelRatio || 1;
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  if(w===0 || h===0) return;
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  const ctx = memoEls.ctx;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineCap='round'; ctx.lineJoin='round';
+}
+
+function memoPointerDown(e){
+  if(!memo.open) return;
+  e.preventDefault();
+  memoEls.canvas.setPointerCapture(e.pointerId);
+  memo.drawing = true;
+  const pos = memoPos(e);
+  memo.lastX = pos.x; memo.lastY = pos.y;
+  if(!memo.hasInk){ memo.hasInk = true; memoEls.hint.style.display='none'; }
+  memoStroke(pos.x, pos.y, pos.x+0.01, pos.y+0.01, e);
+}
+function memoPointerMove(e){
+  if(!memo.open || !memo.drawing) return;
+  e.preventDefault();
+  const pos = memoPos(e);
+  memoStroke(memo.lastX, memo.lastY, pos.x, pos.y, e);
+  memo.lastX = pos.x; memo.lastY = pos.y;
+}
+function memoPointerUp(){ memo.drawing = false; }
+function memoPos(e){
+  const r = memoEls.canvas.getBoundingClientRect();
+  return { x:e.clientX-r.left, y:e.clientY-r.top };
+}
+function memoStroke(x1,y1,x2,y2,e){
+  const ctx = memoEls.ctx;
+  const isEraser = memo.tool==='eraser';
+  const pressure = (e.pointerType==='pen' && e.pressure>0) ? e.pressure : 0.5;
+  ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = '#2B2B2B';
+  ctx.lineWidth = isEraser ? 26 : (1.6 + pressure*3.2);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+}
+function clearMemo(){
+  if(!memoEls) return;
+  memoEls.ctx.clearRect(0,0,memoEls.canvas.width,memoEls.canvas.height);
+  memo.hasInk = false;
+  memoEls.hint.style.display = 'flex';
+}
+function openMemoPanel(){
+  memo.open = true;
+  memoEls.panel.classList.add('open');
+  requestAnimationFrame(sizeMemoCanvas);
+}
+function closeMemoPanel(){
+  memo.open = false;
+  if(memoEls) memoEls.panel.classList.remove('open');
+}
+function updateMemoVisibility(){
+  if(!memoEls) return;
+  const inSession = (V.view==='session');
+  memoEls.fab.classList.toggle('show', inSession && !(V.session && V.session.checked));
+  if(!inSession) closeMemoPanel();
+}
+
+/* ============ init ============ */
+logEvent('boot', {ver:APP_VERSION, vw:innerWidth, vh:innerHeight, sa:!!navigator.standalone, rev:S._rev||0, bal:S.tickets});
+checkStreakDecay();
+createMemoUI();
+render();
+initCloud();
+</script>
+</body>
+</html>

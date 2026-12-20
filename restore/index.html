@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="viewport" content="width=device-width,initial-scale=1"><title>記録を引き継ぐ</title><style>body{font-family:-apple-system,sans-serif;max-width:620px;margin:40px auto;padding:20px;line-height:1.7;color:#1b2b3a}button,input{font-size:17px;margin:10px 0}button{padding:12px 20px;border-radius:12px;border:0;background:#1677c8;color:#fff}#out{white-space:pre-wrap;background:#eef6fa;padding:14px;border-radius:12px}</style></head><body>
+<h1>記録を引き継ぐ（おうちの人用）</h1><p>移行用JSONをこの端末で選びます。ファイルは送信されず、このブラウザの中だけに保存されます。同じアプリの今の記録は上書きされます。</p>
+<input type="file" id="f" accept=".json,application/json"><br><button id="go">この端末に読みこむ</button><p id="out"></p><p><a href="../">入口へ戻る</a></p>
+<script>
+const ALLOWED={"mathdrill_state_v1":"さんすう","nazotoki_state_v1":"なぞとき","kanji-training-v1":"かんじ","typing-yamanobori-v1":"タイピング","tt_profile_v1":"TripTalkプロフィール","tt_cards_v1":"TripTalkカード"};
+document.getElementById("go").onclick=async()=>{const f=document.getElementById("f").files[0],out=document.getElementById("out");if(!f){out.textContent="ファイルを選んでください。";return}
+try{const j=JSON.parse(await f.text());const data=j.localStorage||j;const keys=Object.keys(data).filter(k=>ALLOWED[k]);if(!keys.length)throw Error("対応する記録がありません");
+if(!confirm(keys.map(k=>ALLOWED[k]).join("、")+" を上書きします。よろしいですか？"))return;
+keys.forEach(k=>localStorage.setItem(k,JSON.stringify(data[k])));out.textContent="読みこみました："+keys.map(k=>ALLOWED[k]).join("、")+"\n入口からアプリを開いて確認してください。";
+}catch(e){out.textContent="読みこめませんでした："+e.message}};
+</script></body></html>

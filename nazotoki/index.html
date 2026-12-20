@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta name="robots" content="noindex, nofollow, noarchive"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>なぞときトレーニング</title>
+<meta name="claude:search" content="子ども向けのなぞとき（推理パズル）練習アプリ。ヒントを読み上げで聞きながら○×の表で考え、ポイントと山登りを集める。">
+<style>
+:root{--blue:#1F6FB5;--orange:#E8770E;--green:#2E9E6B;--red:#D63B3B;--ink:#2B2B2B;--gray:#7b8491;--line:#D7DEE6;--light:#EEF4FB;--card:#fff;--bg:#F5F7FA;--mark:#FFF3C4}
+@media (prefers-color-scheme:dark){:root{--ink:#EDEFF2;--gray:#9AA4B0;--line:#3A4048;--light:#1B2A38;--card:#20242A;--bg:#14171B;--mark:#4A3E10}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;line-height:1.6}
+#app{max-width:640px;margin:0 auto;padding:14px}
+.head{background:var(--blue);color:#fff;border-radius:16px;padding:14px}
+.head h1{margin:0;font-size:20px}
+.dash{display:flex;gap:8px;margin-top:8px}.dash div{flex:1;background:#ffffff2b;border-radius:10px;text-align:center;padding:6px;font-size:11px}.dash b{display:block;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+button{font:inherit;color:var(--ink);cursor:pointer}
+.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:800;background:var(--blue);color:#fff}
+.btn.sub{background:var(--light);color:var(--ink)}.btn.or{background:var(--orange)}
+.wide{width:100%;margin-top:10px}
+.lv{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.lv b{font-size:17px}.lv small{display:block;color:var(--gray)}
+.clue{display:flex;gap:8px;align-items:center;padding:8px;border-radius:10px;border:2px solid transparent}
+.clue.hl{background:var(--mark);border-color:var(--orange)}
+.clue span{flex:1;font-size:17px}.clue.used span{opacity:.45}
+.mini{border:1px solid var(--line);background:var(--light);border-radius:10px;min-width:44px;height:44px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border:1px solid var(--line);text-align:center;height:46px;font-size:13px;padding:0}
+td button{width:100%;height:46px;border:0;background:none;font-size:24px;font-weight:800}
+td.hl{background:var(--mark)}
+td button.hand{font-size:14px}.o{color:var(--green)}.x{color:var(--gray)}
+.msg{background:var(--mark);border-radius:12px;padding:12px;margin-top:10px;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row .btn{flex:1}
+.muted{color:var(--gray);font-size:12px}
+.bar{height:10px;background:var(--light);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+</style></head><body><div id="app"></div>
+<script>
+'use strict';
+/* ---- puzzle engine ---- */
+const NAMES=['うさぎ','くま','ねこ','いぬ','さる','ぞう'];
+const FRUITS=['りんご','みかん','ぶどう','もも','いちご','すいか'];
+const LEVELS=[
+ {id:1,name:'かけっこ 3人',desc:'まずはここから',kind:'race',n:3,pt:3,step:0.5},
+ {id:2,name:'かけっこ 4人',desc:'○×の表をつかう',kind:'race',n:4,pt:5,step:1},
+ {id:3,name:'すきなくだもの 4人',desc:'「ちがう」から考える',kind:'fruit',n:4,pt:6,step:1},
+ {id:4,name:'かけっこ 6人',desc:'チャレンジ！',kind:'race',n:6,pt:10,step:1.5},
+ {id:5,name:'かっている ペット 3人',desc:'かんたん。ウォーミングアップ',kind:'pet',n:3,pt:3,step:0.5},
+ {id:6,name:'すわる 場所 4人',desc:'「となり」「左」を考える',kind:'seat',n:4,pt:6,step:1},
+ {id:7,name:'すきな色 5人',desc:'ヒントが ふえるよ',kind:'color',n:5,pt:8,step:1},
+ {id:8,name:'ジャンケン 3人',desc:'勝った人は どの手？',kind:'janken',n:3,pt:4,step:1},
+ {id:9,name:'ジャンケン大会 4人',desc:'あいこが 1回。チャレンジ！',kind:'janken',n:4,pt:10,step:1.5}];
+const ORDER=[1,5,8,2,3,6,7,9,4];
+const SETS={fruit:{items:FRUITS,noun:'くだもの',like:'が すきだよ。',story:'は、それぞれ ちがう くだものが すきです。',q:'が すきなのは',not:'が すきなのは、'},
+ pet:{items:['金魚','ハムスター','かめ','インコ','カブトムシ'],noun:'ペット',like:'を かっているよ。',story:'は、それぞれ ちがう ペットを かっています。',q:'を かっているのは',not:'が かっているのは、'},
+ color:{items:['赤','青','黄色','みどり','ピンク','むらさき'],noun:'色',like:'が すきだよ。',story:'は、それぞれ ちがう 色が すきです。',q:'が すきなのは',not:'が すきなのは、'}};
+/* ---- ジャンケン（負けるのは 1回に 1人） ---- */
+const HANDS=['グー','チョキ','パー'];
+const beats=h=>(h+2)%3;
+function genJanken(lv){
+ const n=lv.n,names=NAMES.slice(0,n),out=shuffle([...Array(n).keys()]);
+ const total=n===3?2:4,aiko=n===3?-1:rnd(3);
+ const hands=[],outAt=Array(n).fill(total),lose=[];let k=0;
+ for(let r=0;r<total;r++){
+  const alive=[...Array(n).keys()].filter(p=>outAt[p]>=r),row={};
+  if(r===aiko){const h=rnd(3);alive.forEach(p=>row[p]=h);hands.push(row);continue;}
+  const l=out[k++],lh=rnd(3);alive.forEach(p=>row[p]=p===l?lh:beats(lh));outAt[l]=r;hands.push(row);lose.push({p:l,r,h:lh});
+ }
+ const champ=out[n-1],last=lose[lose.length-1];
+ const clues=lose.slice(0,-1).map(x=>({t:'lose',...x}));
+ clues.push({t:'champ',p:champ,r:total-1,h:hands[total-1][champ]},{t:'lose1',p:last.p});
+ if(aiko>=0) clues.push({t:'aiko'});
+ return {lv,n,names,total,aiko,hands,outAt,champ,clues:shuffle(clues)};
+}
+function jankenText(Z,c){
+ if(c.t==='aiko') return '先生：あいこは ぜんぶで 1回 あったよ。';
+ const a=Z.names[c.p];
+ if(c.t==='lose') return a+'：'+(c.r+1)+'回戦で '+HANDS[c.h]+'を 出して 負けたよ。';
+ if(c.t==='champ') return a+'：'+(c.r+1)+'回戦、'+HANDS[c.h]+'で 勝って 優勝したよ。';
+ return a+'：さいごの '+Z.total+'回戦で 負けたよ。';
+}
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+function pool(kind,sol){
+ const n=sol.length,out=[];
+ for(let p=0;p<n;p++){
+  out.push({t:'is',p,v:sol[p]});
+  const others=shuffle([...Array(n).keys()].filter(v=>v!==sol[p]));
+  others.forEach(v=>out.push({t:'not',p,vs:[v]}));
+  if(others.length>2) out.push({t:'not',p,vs:others.slice(0,2)});
+  if(kind==='race') for(let q=0;q<n;q++){ if(sol[p]<sol[q]){out.push({t:'win',p,q});if(sol[q]-sol[p]===1)out.push({t:'next',p,q});} }
+  if(kind==='seat') for(let q=0;q<n;q++){ if(sol[p]<sol[q]) out.push({t:'left',p,q}); if(Math.abs(sol[q]-sol[p])===1) out.push({t:'side',p,q}); }
+ }
+ return out;
+}
+function allowed(c,p,v,d){
+ if(c.t==='is') return p!==c.p||v===c.v;
+ if(c.t==='not') return p!==c.p||!c.vs.includes(v);
+ const f=c.t==='win'||c.t==='left'?(a,b)=>a<b:c.t==='side'?(a,b)=>Math.abs(a-b)===1:(a,b)=>b-a===1;
+ if(p===c.p) return [...d[c.q]].some(b=>f(v,b));
+ if(p===c.q) return [...d[c.p]].some(a=>f(a,v));
+ return true;
+}
+/* 人が順に考えられる手順だけで解く。解ければ手順を返す（答えは1つに決まる） */
+function solve(n,clues){
+ const d=[...Array(n)].map(()=>new Set([...Array(n).keys()])),steps=[];
+ for(let loop=0;loop<200;loop++){
+  if(d.every(s=>s.size===1)) return steps;
+  let st=null;
+  /* まず、直接わかるヒント */
+  const order=clues.map((c,i)=>i).sort((a,b)=>(clues[a].t==='is'?0:1)-(clues[b].t==='is'?0:1));
+  for(const i of order){
+   const rm=[];for(let p=0;p<n;p++)for(const v of d[p]) if(!allowed(clues[i],p,v,d)) rm.push([p,v]);
+   if(rm.length){st={clue:i,x:rm};break;}
+  }
+  if(!st){
+   /* 決まった人の列は、ほかの人は× */
+   for(let p=0;p<n&&!st;p++) if(d[p].size===1){const v=[...d[p]][0];const rm=[];for(let q=0;q<n;q++) if(q!==p&&d[q].has(v)) rm.push([q,v]); if(rm.length) st={why:'col',p,v,x:rm};}
+  }
+  if(!st){
+   for(let v=0;v<n&&!st;v++){const who=[...Array(n).keys()].filter(p=>d[p].has(v)); if(who.length===1&&d[who[0]].size>1) st={why:'only',p:who[0],v,x:[...d[who[0]]].filter(u=>u!==v).map(u=>[who[0],u])};}
+  }
+  if(!st) return null;
+  st.x.forEach(([p,v])=>d[p].delete(v));steps.push(st);
+  if(d.some(s=>!s.size)) return null;
+ }
+ return null;
+}
+function generate(lv){
+ if(lv.kind==='janken') return genJanken(lv);
+ const n=lv.n;
+ for(let t=0;t<3000;t++){
+  const sol=shuffle([...Array(n).keys()]);
+  let cl=[];
+  const cand=shuffle(pool(lv.kind,sol));
+  const direct=cand.find(c=>c.t==='is'); cl.push(direct);
+  for(const c of cand){
+   if(solve(n,cl)) break;
+   if(c.t==='is'&&cl.filter(k=>k.t==='is').length>=1) continue;
+   cl.push(c);
+  }
+  if(!solve(n,cl)) continue;
+  for(let i=cl.length-1;i>0;i--){const less=cl.filter((_,j)=>j!==i); if(solve(n,less)) cl=less;}
+  const max={1:3,2:5,3:7,4:9,5:4,6:6,7:10}[lv.id];
+  if(cl.length>max||cl.length<2) continue;
+  if(!cl.some(c=>c.t==='is')) continue;
+  const open=[...Array(n).keys()].filter(v=>!cl.some(c=>c.t==='is'&&c.v===v));
+  if(lv.id===1&&!open.includes(0)) continue;
+  const names=NAMES.slice(0,n),items=lv.kind==='race'?names.map((_,i)=>(i+1)+'位'):lv.kind==='seat'?names.map((_,i)=>'左'+(i+1)):shuffle(SETS[lv.kind].items.slice()).slice(0,n);
+  cl=shuffle(cl);
+  const ask=lv.id===1?{type:'who',v:0}:lv.id===4||lv.id===7?{type:'all'}:{type:'who',v:open[rnd(open.length)]};
+  return {lv,n,sol,clues:cl,steps:solve(n,cl),names,items,ask};
+ }
+ return null;
+}
+function clueText(Z,c){
+ if(Z.lv.kind==='janken') return jankenText(Z,c);
+ const a=Z.names[c.p],k=Z.lv.kind,race=k==='race',seat=k==='seat';
+ if(c.t==='is') return race?a+'は '+Z.items[c.v]+'だったよ。':seat?a+'は 左から '+(c.v+1)+'番目に すわっているよ。':a+'は '+Z.items[c.v]+SETS[k].like;
+ if(c.t==='not'){const two=c.vs.length>1?'でも':'では';
+  if(race) return a+'は '+c.vs.map(v=>Z.items[v]).join('でも ')+two+' なかったよ。';
+  if(seat) return a+'の 席は、左から '+c.vs.map(v=>(v+1)+'番目').join('でも ')+two+' ないよ。';
+  return a+SETS[k].not+c.vs.map(v=>Z.items[v]).join('でも ')+two+' ないよ。';}
+ if(c.t==='win') return a+'は '+Z.names[c.q]+'に 勝ったよ。';
+ if(c.t==='left') return a+'は '+Z.names[c.q]+'より 左に すわっているよ。';
+ if(c.t==='side') return a+'は '+Z.names[c.q]+'の となりに すわっているよ。';
+ return a+'は '+Z.names[c.q]+'の すぐ前で ゴールしたよ。';
+}
+const lookAt={left:'「左」は 番号が 小さいほう。いちばん右に すわれるかな？',side:'「となり」は 左と右の 両方あるよ。1つずつ ためしてみよう。',is:'ずばり 答えが書いてあるヒントだよ。○をつけて、同じ行と列の ほかのマスは×！',
+ not:'「ちがう」も 大事なヒント。そのマスに ×をつけよう。',
+ win:'勝った人は、順位の数が小さいよ。勝った人は ビリになれる？ 負けた人は 1位になれる？',
+ next:'「すぐ前」は 順位が 1つちがい。入れる場所を 1つずつ ためしてみよう。'};
+function question(Z){
+ const k=Z.lv.kind;
+ if(k==='janken') return Z.n===3?'みんなは どの手を 出した？':'みんなの 手と、あいこは 何回戦？';
+ if(Z.ask.type==='all') return k==='race'?'ぜんいんの 順位は？':'ぜんいんの すきな'+SETS[k].noun+'は？';
+ if(k==='race') return Z.items[Z.ask.v]+'は だれ？';
+ if(k==='seat') return '左から '+(Z.ask.v+1)+'番目は だれ？';
+ return Z.items[Z.ask.v]+SETS[k].q+' だれ？';
+}
+function story(Z){
+ const k=Z.lv.kind,all=Z.names.join('、');
+ if(k==='race') return all+'の '+Z.n+'人で かけっこを しました。';
+ if(k==='seat') return all+'の '+Z.n+'人が、よこ1列の いすに すわっています。表の「左1」は いちばん左の席です。';
+ if(k==='janken') return all+'の '+Z.n+'人で ジャンケン大会。負けたら ぬけて、優勝者を 1人 決めます。あいこでない回は、1人だけ 負けました。';
+ return all+SETS[k].story;
+}
+/* ---- saved state ---- */
+const KEY='nazotoki_state_v1';
+const RANK_T=[1,3,6,10,15,21],RANK_N=['ブロンズ','シルバー','ゴールド','プラチナ','ダイヤモンド','ダイヤモンドモア'];
+const BONUS=[30,40,50,60,80,100],RATE=[0.6,0.75,0.9,1.0,1.2,1.5];
+const fresh=()=>({pts:0,step:0,summits:0,solved:0,day:'',today:{},log:[],rev:0});
+let S=fresh();
+try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const rankIdx=()=>RANK_T.filter(t=>S.summits>=t).length-1;
+let db=null,cloudRead=false,sync='この端末に 保存中',writing=false,again=false;
+function save(){S.rev++;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}push();}
+async function push(){
+ if(!db||!cloudRead) return; if(writing){again=true;return;} writing=true;
+ try{await db.doc('app/state').set(JSON.parse(JSON.stringify(S)));sync='クラウドにも 保存ずみ';}catch(e){sync='この端末に 保存中';}
+ writing=false;if(again){again=false;push();}
+}
+(async()=>{
+ try{
+  if(!window.claude) return;
+  db=await window.claude.use('db'); if(!db) return;
+  const snap=await db.doc('app/state').get();
+  if(!snap.exists&&snap.metadata&&snap.metadata.fromCache) return;
+  cloudRead=true;
+  if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data()));
+   if((r.rev||0)>S.rev){S=Object.assign(fresh(),r);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}} else if(S.rev>(r.rev||0)) push();
+  } else if(S.rev) push();
+  sync='クラウドにも 保存ずみ'; if(view==='home') render();
+ }catch(e){}
+})();
+/* ---- voice ---- */
+function say(t){
+ if(!('speechSynthesis' in window)) return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t.replace(/(\d)位/g,'$1い'));u.lang='ja-JP';u.rate=0.9;speechSynthesis.speak(u);
+}
+/* ---- UI ---- */
+let view='home',P=null;
+const root=document.getElementById('app');
+function head(){return '<div class="head"><h1>なぞときトレーニング</h1><div class="dash"><div><b>'+S.pts+'pt</b>ポイント</div><div><b>'+S.step+' / 30</b>山登り</div><div><b>'+(RANK_N[rankIdx()]||'ちょうせん中')+'</b>ランク</div></div></div>';}
+const today=()=>new Date().toLocaleDateString('ja-JP');
+function start(id){
+ const lv=LEVELS[id-1];const Z=generate(lv);if(!Z) return start(id);
+ if(lv.kind==='janken'){P={Z,phase:'ask',m:Z.names.map(()=>Array(Z.total).fill(-1)),ak:-1,used:{},hint:0,msg:'',hist:[],cell:null,key:''};
+  P.opts=shuffle([question(Z),'ジャンケンを 何回 した？','何人で ジャンケンした？']);view='play';render();window.scrollTo(0,0);return;}
+ P={Z,phase:'ask',m:[...Array(Z.n)].map(()=>Array(Z.n).fill('')),used:{},hint:0,step:null,msg:'',hist:[]};
+ const good=question(Z);
+ const k=lv.kind;
+ P.opts=shuffle([good,...(k==='race'?['何人で 走った？','どこで 走った？']:k==='seat'?['いすは いくつ？','何人 すわっている？']:[SETS[k].noun+'は いくつ？','何人の 話？'])]);
+ view='play';render();window.scrollTo(0,0);
+}
+function nextStep(){return P.Z.steps.find(s=>s.x.some(([p,v])=>P.m[p][v]!=='x'));}
+function hint(){
+ const Z=P.Z;
+ /* まちがった印があれば先に教える */
+ for(let p=0;p<Z.n;p++)for(let v=0;v<Z.n;v++){const k=P.m[p][v]; if((k==='o'&&Z.sol[p]!==v)||(k==='x'&&Z.sol[p]===v)){P.step=null;P.cell=[p,v];P.msg='黄色の マスを もう一回 見直してみよう。';return;}}
+ P.cell=null;
+ const s=nextStep();
+ if(!s){P.step=null;P.msg='×は ぜんぶ 見つけたよ！ のこったマスに ○をつけよう。';return;}
+ if(P.step!==s){P.step=s;P.hint=0;} P.hint=Math.min(3,P.hint+1);
+ const open=s.x.find(([p,v])=>P.m[p][v]!=='x');
+ if(P.hint===1) P.msg=s.clue!=null?'黄色の ヒントを もう一回 読んでみよう。':'ヒントの文は お休み。表を よく見てみよう。';
+ else if(P.hint===2) P.msg='ここを見よう：'+(s.clue!=null?lookAt[Z.clues[s.clue].t]:s.why==='col'?'「'+Z.items[s.v]+'」は '+Z.names[s.p]+'に 決まったね。ほかの人は？':'「'+Z.items[s.v]+'」の列で、×じゃない人は 何人？');
+ else {P.cell=open;P.msg=Z.names[open[0]]+'の「'+Z.items[open[1]]+'」は ×だよ。黄色のマスに つけてみよう。';}
+}
+function jankenNext(){
+ const Z=P.Z,cells=[];
+ for(let r=0;r<Z.total;r++) if(r!==Z.aiko) for(let p=0;p<Z.n;p++) if(Z.outAt[p]>=r) cells.push([p,r]);
+ const bad=cells.find(([p,r])=>P.m[p][r]!==-1&&P.m[p][r]!==Z.hands[r][p]); if(bad) return {bad:true,p:bad[0],r:bad[1]};
+ const said=(p,r)=>Z.clues.findIndex(c=>(c.t==='lose'||c.t==='champ')&&c.p===p&&c.r===r);
+ const empty=cells.filter(([p,r])=>P.m[p][r]===-1);
+ const c=empty.find(([p,r])=>said(p,r)>=0)||empty.find(([p,r])=>Z.outAt[p]===r&&Object.keys(Z.hands[r]).some(q=>+q!==p&&P.m[q][r]>=0))||empty.find(([p,r])=>Object.keys(Z.hands[r]).some(q=>P.m[q][r]>=0))||empty[0];
+ return c?{p:c[0],r:c[1],clue:said(c[0],c[1])}:null;
+}
+function jankenHint(){
+ const Z=P.Z,s=jankenNext();P.cell=null;P.step=null;
+ if(!s){P.msg=Z.aiko>=0?'手は OK！ だれも ぬけていない 回は 何回戦かな？':'ぜんぶ OK！ 答え合わせ しよう。';return;}
+ if(s.bad){P.cell=[s.p,s.r];P.msg='黄色の マスを もう一回 見直してみよう。';return;}
+ const key=s.p+'-'+s.r;if(P.key!==key){P.key=key;P.hint=0;}P.hint=Math.min(3,P.hint+1);
+ const loser=Z.outAt[s.p]===s.r;
+ if(s.clue>=0) P.step={clue:s.clue};
+ if(P.hint===1) P.msg=s.clue>=0?'黄色の ヒントを 読んでみよう。':(s.r+1)+'回戦で、手が わかっている人は いる？';
+ else if(P.hint===2){P.cell=[s.p,s.r];P.msg=s.clue>=0?'ここを見よう：黄色のマスに、ヒントの 手を 入れよう。':loser?'ここを見よう：この人は この回で 負けたよ。勝った人の 手に 負けるのは？':'ここを見よう：同じ回で 勝った人は、みんな 同じ手だよ。';}
+ else{P.cell=[s.p,s.r];P.msg=Z.names[s.p]+'の '+(s.r+1)+'回戦は「'+HANDS[Z.hands[s.r][s.p]]+'」だよ。';}
+}
+function jankenOK(){
+ const Z=P.Z;
+ if(Z.aiko>=0&&P.ak!==Z.aiko) return false;
+ return Z.hands.every((row,r)=>r===Z.aiko||Object.keys(row).every(p=>P.m[p][r]===row[p]));
+}
+function jankenHTML(){
+ const Z=P.Z;
+ let h='<div class="card"><b>③ 表に 手を 入れよう</b><div class="muted">おすたびに グー→チョキ→パー→空。'+(Z.aiko<0?'—は もう ぬけた人。':'ぬけた人と あいこの 回は、空のままで OK。')+'</div><table><tr><th></th>'+Z.names.map(n=>'<th>'+n+'</th>').join('')+'</tr>';
+ for(let r=0;r<Z.total;r++) h+='<tr><th>'+(r+1)+'回戦</th>'+Z.names.map((nm,p)=>Z.aiko<0&&Z.outAt[p]<r?'<td class="x">—</td>':'<td class="'+(P.cell&&P.cell[0]===p&&P.cell[1]===r?'hl':'')+'"><button class="hand" aria-label="'+nm+' '+(r+1)+'回戦" data-a="hand" data-p="'+p+'" data-v="'+r+'">'+(HANDS[P.m[p][r]]||'')+'</button></td>').join('')+'</tr>';
+ h+='</table>';
+ if(Z.aiko>=0) h+='<p><b>あいこは 何回戦？</b></p><div class="row">'+[0,1,2,3].map(r=>'<button class="btn '+(P.ak===r?'':'sub')+'" data-a="ak" data-i="'+r+'">'+(r+1)+'回</button>').join('')+'</div>';
+ h+='<div class="row"><button class="btn or" data-a="hint">💡 ヒント</button><button class="btn sub" data-a="undo">↩ もどす</button></div>'+(P.msg?'<div class="msg">'+P.msg+'</div>':'')+'</div>';
+ return h+'<div class="card"><b>④ 答え</b><button class="btn wide" data-a="check">答え合わせ</button></div>';
+}
+function finish(){
+ const lv=P.Z.lv;
+ if(S.day!==today()){S.day=today();S.today={};}
+ const c=S.today[lv.id]||0;S.today[lv.id]=c+1;S.solved++;
+ let got=0,bonus=0;
+ if(c<3){got=lv.pt;S.pts+=got;S.step+=lv.step;
+  if(S.step>=30){S.step-=30;S.summits++;bonus=BONUS[Math.max(0,rankIdx())];S.pts+=bonus;}}
+ S.log=[{d:today(),t:lv.name,p:got+bonus},...S.log].slice(0,50);
+ save();P.got=got;P.bonus=bonus;view='done';render();window.scrollTo(0,0);say('せいかい！ さいごまで 考えたね。');
+}
+function wrong(){P.msg='おしい！ ✓していない ヒントや、表を もう一回 見てみよう。';render();}
+function render(){
+ let h='';
+ if(view==='home'){
+  h=head()+ORDER.map(i=>LEVELS[i-1]).map(l=>'<button class="lv" data-a="start" data-i="'+l.id+'"><b>'+l.name+'</b><small>'+l.desc+'　／　'+l.pt+'pt・山 '+l.step+'歩</small></button>').join('')
+  +'<p class="muted">ヒントを 何回つかっても ポイントは へらないよ。同じレベルの ポイントは 1日3回まで。</p>'
+  +'<div class="card"><b>山登り</b><div class="bar"><i style="width:'+(S.step/30*100)+'%"></i></div><div class="muted">頂上 '+S.summits+'回　・　といた問題 '+S.solved+'問</div></div>'
+  +'<div class="row"><button class="btn sub" data-a="go" data-v="swap">🎁 こうかん</button><button class="btn sub" data-a="go" data-v="log">📖 きろく</button></div><p class="muted">'+sync+'</p>';
+ } else if(view==='swap'){
+  const r=RATE[rankIdx()]||0.5;
+  h=head()+'<div class="card">🎬 動画 1pt＝1分<br>📱 アプリDL 100pt<br>🎁 ものを買う 1pt＝'+r+'円</div>'
+  +'<div class="card"><b>おうちの人と いっしょに</b><div class="row">'+[10,30,100].map(n=>'<button class="btn or" data-a="use" data-n="'+n+'"'+(S.pts<n?' disabled style="opacity:.4"':'')+'>'+(P&&P.confirm===n?'もう一度おす':n+'pt つかう')+'</button>').join('')+'</div></div><button class="btn sub wide" data-a="go" data-v="home">もどる</button>';
+ } else if(view==='log'){
+  h=head()+'<div class="card">'+(S.log.length?S.log.map(l=>'<div>'+String(l.d).replace(/[<>&]/g,'')+'　'+String(l.t).replace(/[<>&]/g,'')+'　'+(Number(l.p)>0?'+':'')+Number(l.p)+'pt</div>').join(''):'まだ ないよ')+'</div><button class="btn sub wide" data-a="go" data-v="home">もどる</button>';
+ } else if(view==='done'){
+  h=head()+'<div class="card" style="text-align:center"><h2>🎉 せいかい！</h2><p>さいごまで 考えたね！</p><p><b>'+(P.got?'+'+P.got+'pt':'このレベルの ポイントは きょうは おしまい')+(P.bonus?'　🏔️頂上ボーナス +'+P.bonus+'pt':'')+'</b></p><button class="btn wide" data-a="start" data-i="'+P.Z.lv.id+'">もう1問</button><button class="btn sub wide" data-a="go" data-v="home">ホームへ</button></div>';
+ } else {
+  const Z=P.Z;
+  const k=Z.lv.kind;
+  h='<div class="row"><button class="btn sub" data-a="go" data-v="home">← ホーム</button></div><div class="card"><div>'+story(Z)+'</div><h2 style="margin:6px 0">❓ '+question(Z)+'</h2><button class="btn sub" data-a="say" data-t="q">🔊 よんで</button></div>';
+  if(P.phase==='ask'){
+   h+='<div class="card"><b>① 何を聞かれてる？</b>'+P.opts.map((o,i)=>'<button class="btn sub wide" data-a="opt" data-i="'+i+'">'+o+'</button>').join('')+(P.msg?'<div class="msg">'+P.msg+'</div>':'')+'</div>';
+  } else {
+   h+='<div class="card"><b>② 1つずつ 読もう</b><div class="muted">今わからない ヒントは、とばして OK。使ったら ✓。</div>'
+    +Z.clues.map((c,i)=>'<div class="clue'+(P.used[i]?' used':'')+(P.step&&P.step.clue===i?' hl':'')+'"><button class="mini" aria-label="読み上げ" data-a="say" data-t="'+i+'">🔊</button><span>'+clueText(Z,c)+'</span><button class="mini" aria-label="使った" data-a="use1" data-i="'+i+'">'+(P.used[i]?'✓':'　')+'</button></div>').join('')+'</div>'
+    +(k==='janken'?jankenHTML():'<div class="card"><b>③ 表に ○×</b><div class="muted">おすたびに ×→○→空</div><table><tr><th></th>'+Z.items.map(t=>'<th>'+t+'</th>').join('')+'</tr>'
+    +Z.names.map((nm,p)=>'<tr><th>'+nm+'</th>'+Z.items.map((_,v)=>{const k=P.m[p][v];return '<td class="'+(P.cell&&P.cell[0]===p&&P.cell[1]===v?'hl':'')+'"><button aria-label="'+nm+' '+Z.items[v]+'" class="'+k+'" data-a="cell" data-p="'+p+'" data-v="'+v+'">'+(k==='o'?'○':k==='x'?'×':'')+'</button></td>';}).join('')+'</tr>').join('')+'</table>'
+    +'<div class="row"><button class="btn or" data-a="hint">💡 ヒント</button><button class="btn sub" data-a="undo">↩ もどす</button></div>'
+    +(P.msg?'<div class="msg">'+P.msg+'</div>':'')+'</div><div class="card"><b>④ 答え</b>'
+    +(Z.ask.type==='all'?'<button class="btn wide" data-a="check">表の ○で 答え合わせ</button>':'<div class="row">'+Z.names.map((nm,p)=>'<button class="btn" data-a="ans" data-p="'+p+'">'+nm+'</button>').join('')+'</div>')+'</div>');
+  }
+ }
+ root.innerHTML=h;
+}
+root.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b) return;const a=b.dataset.a,i=+b.dataset.i;
+ if(a==='start') return start(i);
+ if(a==='go'){if('speechSynthesis' in window) speechSynthesis.cancel();if(P)P.confirm=null;view=b.dataset.v;render();window.scrollTo(0,0);return;}
+ if(a==='use'){const n=+b.dataset.n;if(S.pts<n)return;if(!P)P={};if(P.confirm!==n){P.confirm=n;}else{P.confirm=null;S.pts-=n;S.log=[{d:today(),t:'つかった',p:-n},...S.log].slice(0,50);save();}render();return;}
+ const Z=P.Z;
+ if(a==='say'){const t=b.dataset.t;say(t==='q'?story(Z)+question(Z):clueText(Z,Z.clues[+t]));return;}
+ if(a==='opt'){if(P.opts[i]===question(Z)){P.phase='solve';P.msg='';}else P.msg='「？」の ついた 大きい文を もう一回 読んでみよう。';}
+ if(a==='use1') P.used[i]=!P.used[i];
+ if(a==='cell'){const p=+b.dataset.p,v=+b.dataset.v;P.hist.push([p,v,P.m[p][v]]);P.m[p][v]={'':'x',x:'o',o:''}[P.m[p][v]];P.msg='';P.cell=null;}
+ if(a==='hand'){const p=+b.dataset.p,r=+b.dataset.v;P.hist.push([p,r,P.m[p][r]]);P.m[p][r]=P.m[p][r]===2?-1:P.m[p][r]+1;P.msg='';P.cell=null;}
+ if(a==='ak') P.ak=P.ak===i?-1:i;
+ if(a==='undo'){const l=P.hist.pop();if(l)P.m[l[0]][l[1]]=l[2];P.msg='';P.cell=null;}
+ if(a==='hint') Z.lv.kind==='janken'?jankenHint():hint();
+ if(a==='ans'){if(Z.sol[+b.dataset.p]===Z.ask.v) return finish();return wrong();}
+ if(a==='check'){const ok=Z.lv.kind==='janken'?jankenOK():Z.sol.every((s,p)=>P.m[p].every((k,v)=>(k==='o')===(v===s)));if(ok) return finish();return wrong();}
+ render();
+});
+render();
+</script></body></html>

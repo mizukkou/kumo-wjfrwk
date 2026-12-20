@@ -1,0 +1,910 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex, nofollow, noarchive"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>TripTalk</title>
+<style>
+  :root{
+    --bg:#F1F4EF; --surface:#FFFFFF; --surface-2:#E7ECE3; --ink:#14231D; --ink-soft:#4C5D53;
+    --border:#D2DBCB; --accent:#1F7A5C; --accent-ink:#FFFFFF; --gold:#B07E28; --gold-soft:#F0DEB0;
+    --danger:#B5432D; --danger-soft:#F3DAD2; --success:#2F8F5B; --success-soft:#DCEFE1;
+    --shadow:rgba(20,35,29,0.12);
+    --c-airport:#1F7A5C; --c-transit:#2B6E8F; --c-hotel:#B07E28; --c-dining:#B5432D; --c-shopping:#6B4FA0; --c-trouble:#A23E5C;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0E1713; --surface:#16211B; --surface-2:#1D2A22; --ink:#EBEFE7; --ink-soft:#A9B8AD;
+      --border:#2A3A30; --accent:#3FAE82; --accent-ink:#08150F; --gold:#E0A94A; --gold-soft:#3A2E14;
+      --danger:#E2725A; --danger-soft:#3A1E17; --success:#55C08A; --success-soft:#173425;
+      --shadow:rgba(0,0,0,0.45);
+      --c-airport:#3FAE82; --c-transit:#4C9CC2; --c-hotel:#E0A94A; --c-dining:#E2725A; --c-shopping:#9077C7; --c-trouble:#D06E8C;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0E1713; --surface:#16211B; --surface-2:#1D2A22; --ink:#EBEFE7; --ink-soft:#A9B8AD;
+    --border:#2A3A30; --accent:#3FAE82; --accent-ink:#08150F; --gold:#E0A94A; --gold-soft:#3A2E14;
+    --danger:#E2725A; --danger-soft:#3A1E17; --success:#55C08A; --success-soft:#173425;
+    --shadow:rgba(0,0,0,0.45);
+    --c-airport:#3FAE82; --c-transit:#4C9CC2; --c-hotel:#E0A94A; --c-dining:#E2725A; --c-shopping:#9077C7; --c-trouble:#D06E8C;
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  body{ background:var(--bg); color:var(--ink); font-family:"Work Sans",-apple-system,"Hiragino Sans","Yu Gothic",sans-serif; }
+  h1,h2,h3,.display{ font-family:"Fraunces","Hiragino Mincho ProN",serif; font-weight:600; text-wrap:balance; }
+  .mono{ font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+  button{ font-family:inherit; }
+
+  .app{ max-width:480px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; position:relative; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; position:sticky; top:env(safe-area-inset-top,0px); background:var(--bg); z-index:5; border-bottom:1px solid var(--border); }
+  .brand{ display:flex; align-items:center; gap:8px; }
+  .brand .display{ font-size:1.25rem; margin:0; }
+  .brand svg{ width:22px; height:22px; color:var(--accent); }
+  .stat-pill{ display:flex; align-items:center; gap:6px; }
+  .flame{ display:flex; align-items:center; gap:4px; background:var(--gold-soft); color:var(--gold); border-radius:999px; padding:5px 10px; font-size:0.85rem; font-weight:600; }
+  .flame svg{ width:16px; height:16px; }
+  .lvl-badge{ display:flex; align-items:center; gap:4px; background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:5px 10px; font-size:0.85rem; font-weight:600; }
+
+  main{ flex:1; padding:16px 16px 96px; display:flex; flex-direction:column; gap:18px; }
+  .view[hidden]{ display:none !important; }
+
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:0 1px 2px var(--shadow); }
+  .lead{ margin:0 0 4px; color:var(--ink-soft); font-size:0.9rem; }
+
+  /* Home */
+  .xp-card{ display:flex; flex-direction:column; gap:10px; }
+  .xp-row{ display:flex; align-items:baseline; justify-content:space-between; }
+  .xp-row .mono{ font-size:0.85rem; color:var(--ink-soft); }
+  .xp-bar{ height:10px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
+  .xp-bar > i{ display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--gold)); border-radius:999px; transition:width .4s ease; }
+
+  .modeseg{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--surface-2); border-radius:12px; padding:4px; }
+  .modeseg button{ border:none; background:none; padding:9px 4px; border-radius:9px; font-size:0.82rem; font-weight:600; color:var(--ink-soft); cursor:pointer; }
+  .modeseg button.active{ background:var(--surface); color:var(--accent); box-shadow:0 1px 2px var(--shadow); }
+  .mode-note{ font-size:0.78rem; color:var(--ink-soft); text-align:center; margin:2px 0 0; }
+
+  .cta{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:16px; border-radius:14px; border:none; background:var(--accent); color:var(--accent-ink); font-size:1.05rem; font-weight:700; cursor:pointer; }
+  .cta:active{ transform:scale(.98); }
+  .cta svg{ width:20px; height:20px; }
+  .cta.secondary{ background:var(--surface-2); color:var(--ink); border:1px solid var(--border); }
+
+  .quickgrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .quickcat{ display:flex; flex-direction:column; gap:6px; padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--surface); cursor:pointer; text-align:left; color:var(--ink); }
+  .quickcat .tag{ width:10px; height:10px; border-radius:999px; background:var(--catclr); }
+  .quickcat .name{ font-weight:600; font-size:0.95rem; }
+  .quickcat .due{ font-size:0.78rem; color:var(--ink-soft); }
+  .quickcat[data-cat="airport"]{ --catclr:var(--c-airport); }
+  .quickcat[data-cat="transit"]{ --catclr:var(--c-transit); }
+  .quickcat[data-cat="hotel"]{ --catclr:var(--c-hotel); }
+  .quickcat[data-cat="dining"]{ --catclr:var(--c-dining); }
+  .quickcat[data-cat="shopping"]{ --catclr:var(--c-shopping); }
+  .quickcat[data-cat="trouble"]{ --catclr:var(--c-trouble); }
+
+  .section-title{ display:flex; align-items:center; justify-content:space-between; margin:0; font-size:1.05rem; }
+  .section-title .mono{ font-size:0.78rem; color:var(--ink-soft); font-weight:500; }
+
+  /* Session */
+  .session-top{ display:flex; align-items:center; gap:10px; }
+  .backbtn{ width:34px; height:34px; border-radius:999px; border:1px solid var(--border); background:var(--surface); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink); flex:0 0 auto; }
+  .backbtn svg{ width:16px; height:16px; }
+  .progress-track{ flex:1; height:8px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
+  .progress-track > i{ display:block; height:100%; background:var(--accent); border-radius:999px; transition:width .3s ease; }
+  .progress-count{ font-size:0.8rem; color:var(--ink-soft); flex:0 0 auto; }
+
+  .flip-wrap{ perspective:1200px; }
+  .flip-card{ position:relative; min-height:220px; border-radius:18px; cursor:pointer; transform-style:preserve-3d; transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+  .flip-card.flipped{ transform:rotateY(180deg); }
+  .flip-face{ position:absolute; inset:0; backface-visibility:hidden; border-radius:18px; border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:28px 20px; gap:10px; box-shadow:0 2px 6px var(--shadow); }
+  .flip-face.back{ transform:rotateY(180deg); background:var(--surface-2); }
+  .cat-tag{ position:absolute; top:14px; left:14px; font-size:0.72rem; font-weight:600; padding:4px 9px; border-radius:999px; color:var(--accent-ink); background:var(--catclr); }
+  .type-tag{ position:absolute; top:14px; right:14px; font-size:0.7rem; color:var(--ink-soft); }
+  .card-jp{ font-size:1.3rem; font-weight:600; line-height:1.5; }
+  .card-en{ font-family:"Fraunces",serif; font-size:1.5rem; font-style:italic; font-weight:500; line-height:1.4; color:var(--accent); }
+  .card-en.plain{ font-style:normal; color:var(--ink); }
+  .card-sub{ font-size:0.95rem; color:var(--ink-soft); }
+  .tap-hint{ font-size:0.78rem; color:var(--ink-soft); }
+
+  .answer-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .ans-btn{ display:flex; align-items:center; justify-content:center; gap:8px; padding:16px; border-radius:14px; border:none; font-weight:700; font-size:1rem; cursor:pointer; }
+  .ans-btn svg{ width:18px; height:18px; }
+  .ans-btn.no{ background:var(--danger-soft); color:var(--danger); }
+  .ans-btn.yes{ background:var(--success-soft); color:var(--success); }
+
+  .summary{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:12px 4px; }
+  .summary .display{ font-size:1.6rem; margin:0; }
+  .summary-stats{ display:flex; gap:18px; }
+  .summary-stat{ display:flex; flex-direction:column; gap:2px; }
+  .summary-stat .n{ font-size:1.3rem; font-weight:700; }
+  .summary-stat .l{ font-size:0.75rem; color:var(--ink-soft); }
+
+  /* Categories */
+  .catlist{ display:flex; flex-direction:column; gap:10px; }
+  .catrow{ display:flex; align-items:center; gap:12px; padding:14px; border-radius:14px; border:1px solid var(--border); background:var(--surface); cursor:pointer; text-align:left; color:var(--ink); }
+  .catrow .ring{ flex:0 0 auto; }
+  .catrow .info{ flex:1; display:flex; flex-direction:column; gap:4px; }
+  .catrow .info .name{ font-weight:600; }
+  .catrow .info .meta{ font-size:0.78rem; color:var(--ink-soft); }
+  .master-ribbon{ font-size:0.7rem; font-weight:700; color:var(--gold); background:var(--gold-soft); padding:2px 8px; border-radius:999px; align-self:flex-start; }
+
+  /* Progress */
+  .badge-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .badge-item{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 6px; border-radius:12px; border:1px solid var(--border); background:var(--surface); text-align:center; }
+  .badge-item.locked{ opacity:.45; }
+  .badge-icon{ width:34px; height:34px; border-radius:999px; display:flex; align-items:center; justify-content:center; background:var(--gold-soft); color:var(--gold); }
+  .badge-icon svg{ width:18px; height:18px; }
+  .badge-item.locked .badge-icon{ background:var(--surface-2); color:var(--ink-soft); }
+  .badge-label{ font-size:0.72rem; font-weight:600; line-height:1.3; }
+
+  .statgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stattile{ display:flex; flex-direction:column; gap:2px; padding:12px; border-radius:12px; background:var(--surface-2); }
+  .stattile .n{ font-size:1.2rem; font-weight:700; }
+  .stattile .l{ font-size:0.72rem; color:var(--ink-soft); }
+
+  .empty-note{ display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; padding:20px 10px; color:var(--ink-soft); }
+  .empty-note svg{ width:36px; height:36px; color:var(--accent); }
+
+  .bottomnav{ position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; background:var(--surface); border-top:1px solid var(--border); padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px)); z-index:10; }
+  .bottomnav-inner{ width:100%; max-width:480px; display:grid; grid-template-columns:repeat(4,1fr); }
+  .navbtn{ display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; padding:6px; color:var(--ink-soft); cursor:pointer; font-size:0.68rem; }
+  .navbtn svg{ width:21px; height:21px; }
+  .navbtn.active{ color:var(--accent); }
+
+  .toast{ position:fixed; left:50%; bottom:88px; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:11px 18px; border-radius:999px; font-size:0.85rem; font-weight:600; z-index:20; box-shadow:0 4px 12px var(--shadow); max-width:90%; text-align:center; display:flex; align-items:center; gap:8px; }
+  .toast svg{ width:16px; height:16px; color:var(--gold); flex:0 0 auto; }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M9 20h6"/><path d="M12 13v4"/></svg>
+      <h1 class="display">TripTalk</h1>
+    </div>
+    <div class="stat-pill">
+      <div class="flame" id="flame-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4-4 5-4 9a4 4 0 0 0 8 0c0-1-.5-2-1-2 1 3-1 4-1 4 .5-3-2-4-2-6 0 2-2 3-2 5a3 3 0 0 0 3 3"/></svg>
+        <span id="streak-num" class="mono">0</span>
+      </div>
+      <div class="lvl-badge"><span class="mono" id="level-num">Lv.1</span></div>
+    </div>
+  </header>
+
+  <main id="views">
+    <section id="view-home" class="view">
+      <div class="card xp-card">
+        <div class="xp-row">
+          <strong id="level-label">レベル 1</strong>
+          <span class="mono" id="xp-label">0 / 40 XP</span>
+        </div>
+        <div class="xp-bar"><i id="xp-fill" style="width:0%"></i></div>
+      </div>
+
+      <div>
+        <div class="modeseg" id="mode-seg">
+          <button data-mode="vocab">単語だけ</button>
+          <button data-mode="sentence">英作文だけ</button>
+          <button data-mode="mixed">ミックス</button>
+        </div>
+        <p class="mode-note" id="mode-note"></p>
+      </div>
+
+      <button class="cta" id="start-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l14 9-14 9V3z"/></svg>
+        <span id="start-label">今日の分をはじめる</span>
+      </button>
+      <div id="home-empty-hint" class="lead" style="text-align:center;" hidden>今日の分は終わりました。自由練習もできます。</div>
+
+      <div>
+        <div class="section-title"><h2>場面から選ぶ</h2></div>
+        <div class="quickgrid" id="quickgrid"></div>
+      </div>
+    </section>
+
+    <section id="view-session" class="view" hidden>
+      <div class="session-top">
+        <button class="backbtn" id="session-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></button>
+        <div class="progress-track"><i id="session-progress-fill" style="width:0%"></i></div>
+        <span class="progress-count mono" id="session-progress-count">0/0</span>
+      </div>
+
+      <div id="session-card-area">
+        <div class="flip-wrap">
+          <div class="flip-card" id="flip-card">
+            <div class="flip-face front">
+              <span class="cat-tag" id="front-cat-tag"></span>
+              <span class="type-tag" id="front-type-tag"></span>
+              <div id="front-main" class="card-jp"></div>
+              <div class="tap-hint">タップして答えを見る</div>
+            </div>
+            <div class="flip-face back">
+              <span class="cat-tag" id="back-cat-tag"></span>
+              <div id="back-main" class="card-en"></div>
+              <div id="back-sub" class="card-sub"></div>
+            </div>
+          </div>
+        </div>
+        <div class="answer-row" id="answer-row" style="margin-top:14px;visibility:hidden;">
+          <button class="ans-btn no" id="ans-no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>もう少し</button>
+          <button class="ans-btn yes" id="ans-yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>できた</button>
+        </div>
+      </div>
+
+      <div id="session-summary" class="card summary" hidden>
+        <h2 class="display">おつかれさま！</h2>
+        <div class="summary-stats">
+          <div class="summary-stat"><span class="n mono" id="sum-correct">0</span><span class="l">正解</span></div>
+          <div class="summary-stat"><span class="n mono" id="sum-total">0</span><span class="l">枚</span></div>
+          <div class="summary-stat"><span class="n mono" id="sum-xp">+0</span><span class="l">XP</span></div>
+        </div>
+        <button class="cta" id="sum-more-btn">もう少しやる</button>
+        <button class="cta secondary" id="sum-home-btn">ホームへ戻る</button>
+      </div>
+    </section>
+
+    <section id="view-categories" class="view" hidden>
+      <div class="section-title"><h2>場面ごとの進み具合</h2></div>
+      <div class="catlist" id="catlist"></div>
+    </section>
+
+    <section id="view-progress" class="view" hidden>
+      <div class="section-title"><h2>記録</h2></div>
+      <div class="statgrid">
+        <div class="stattile"><span class="n mono" id="p-streak">0</span><span class="l">連続日数</span></div>
+        <div class="stattile"><span class="n mono" id="p-longest">0</span><span class="l">最長連続</span></div>
+        <div class="stattile"><span class="n mono" id="p-total">0</span><span class="l">累計枚数</span></div>
+      </div>
+      <div class="section-title"><h2>バッジ</h2></div>
+      <div class="badge-grid" id="badge-grid"></div>
+    </section>
+  </main>
+
+  <nav class="bottomnav"><div class="bottomnav-inner">
+    <button class="navbtn active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>ホーム</button>
+    <button class="navbtn" data-view="session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="5" width="12" height="15" rx="2" transform="rotate(-8 4.5 5)"/><rect x="7" y="3" width="13" height="16" rx="2"/></svg>練習</button>
+    <button class="navbtn" data-view="categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>場面</button>
+    <button class="navbtn" data-view="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M11 20V4"/><path d="M18 20v-7"/><path d="M2 20h20"/></svg>記録</button>
+  </div></nav>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Content library ----------
+  var CATS = [
+    {code:"airport", label:"空港"},
+    {code:"transit", label:"移動・道案内"},
+    {code:"hotel", label:"ホテル"},
+    {code:"dining", label:"レストラン・カフェ"},
+    {code:"shopping", label:"買い物"},
+    {code:"trouble", label:"聞き返し・トラブル"}
+  ];
+  var CAT_MAP = {}; CATS.forEach(function(c){ CAT_MAP[c.code]=c; });
+
+  function S(id,cat,jp,en){ return {id:id, cat:cat, kind:"s", jp:jp, en:en}; }
+  function V(id,cat,en,jp,ex){ return {id:id, cat:cat, kind:"v", en:en, jp:jp, ex:ex||""}; }
+
+  var CONTENT = [
+    S("a1","airport","これは私の荷物です。","This is my bag."),
+    S("a2","airport","窓側の席をお願いします。","A window seat, please."),
+    S("a3","airport","乗り継ぎ便に乗ります。","I have a connecting flight."),
+    S("a4","airport","荷物を預けたいです。","I'd like to check this bag."),
+    S("a5","airport","出国審査はどこですか。","Where is immigration?"),
+    S("a6","airport","私の便は何番ゲートですか。","Which gate is my flight?"),
+    S("a7","airport","飛行機に乗り遅れました。","I missed my flight."),
+    S("a8","airport","これは機内に持ち込めますか。","Can I bring this on the plane?"),
+    S("a9","airport","税関はどこですか。","Where is customs?"),
+    S("a10","airport","荷物が出てきません。","My baggage hasn't come out."),
+
+    S("t1","transit","駅はどこですか。","Where is the station?"),
+    S("t2","transit","これは空港行きのバスですか。","Is this the bus to the airport?"),
+    S("t3","transit","ここへ行きたいです。","I want to go here."),
+    S("t4","transit","次の電車は何時ですか。","What time is the next train?"),
+    S("t5","transit","この電車は市内に行きますか。","Does this train go downtown?"),
+    S("t6","transit","タクシーを呼んでもらえますか。","Could you call a taxi for me?"),
+    S("t7","transit","ここで降りたいです。","I want to get off here."),
+    S("t8","transit","ここまでいくらですか。","How much is it to here?"),
+    S("t9","transit","道に迷いました。","I'm lost."),
+    S("t10","transit","歩いて行けますか。","Can I walk there?"),
+
+    S("h1","hotel","予約をしています。","I have a reservation."),
+    S("h2","hotel","チェックインをお願いします。","I'd like to check in."),
+    S("h3","hotel","部屋を変えてもらえますか。","Could I change my room?"),
+    S("h4","hotel","Wi-Fiのパスワードは何ですか。","What's the Wi-Fi password?"),
+    S("h5","hotel","朝食は何時からですか。","What time does breakfast start?"),
+    S("h6","hotel","タオルをもう一枚もらえますか。","Could I have another towel?"),
+    S("h7","hotel","鍵をなくしました。","I lost my key."),
+    S("h8","hotel","お湯が出ません。","There's no hot water."),
+    S("h9","hotel","チェックアウトは何時ですか。","What time is checkout?"),
+    S("h10","hotel","荷物を預かってもらえますか。","Could you keep my bags?"),
+
+    S("d1","dining","二人です。","Table for two, please."),
+    S("d2","dining","メニューを見せてください。","Can I see the menu?"),
+    S("d3","dining","おすすめは何ですか。","What do you recommend?"),
+    S("d4","dining","これをください。","I'll have this, please."),
+    S("d5","dining","辛くしないでください。","Not spicy, please."),
+    S("d6","dining","お水をもらえますか。","Could I have some water?"),
+    S("d7","dining","お会計をお願いします。","Check, please."),
+    S("d8","dining","これは何が入っていますか。","What's in this?"),
+    S("d9","dining","持ち帰りできますか。","Can I get this to go?"),
+    S("d10","dining","注文がまだ来ていません。","My order hasn't come yet."),
+
+    S("s1","shopping","これはいくらですか。","How much is this?"),
+    S("s2","shopping","試着してもいいですか。","Can I try this on?"),
+    S("s3","shopping","もっと小さいサイズはありますか。","Do you have a smaller size?"),
+    S("s4","shopping","これを二つください。","I'll take two of these."),
+    S("s5","shopping","カードで払えますか。","Can I pay by card?"),
+    S("s6","shopping","これは返品できますか。","Can I return this?"),
+    S("s7","shopping","免税になりますか。","Is this tax-free?"),
+    S("s8","shopping","袋は要りません。","I don't need a bag."),
+    S("s9","shopping","これと同じ色違いはありますか。","Do you have this in another color?"),
+    S("s10","shopping","見ているだけです。","I'm just looking."),
+
+    S("r1","trouble","もう一度言っていただけますか。","Could you say that again?"),
+    S("r2","trouble","もう少しゆっくり話してもらえますか。","Could you speak more slowly?"),
+    S("r3","trouble","それは英語で何と言いますか。","How do you say that in English?"),
+    S("r4","trouble","それはどういう意味ですか。","What do you mean by that?"),
+    S("r5","trouble","トイレを探しています。","I'm looking for a restroom."),
+    S("r6","trouble","助けてもらえますか。","Could you help me?"),
+    S("r7","trouble","財布をなくしました。","I lost my wallet."),
+    S("r8","trouble","気分が悪いです。","I don't feel well."),
+    S("r9","trouble","日本語を話せる人はいますか。","Is there anyone who speaks Japanese?"),
+    S("r10","trouble","すみません、もう一度お願いします。","Sorry, one more time, please."),
+
+    V("av1","airport","boarding pass","搭乗券","Please show your boarding pass."),
+    V("av2","airport","gate","搭乗口","The gate is closing soon."),
+    V("av3","airport","baggage claim","手荷物受取所","Meet me at baggage claim."),
+    V("av4","airport","layover","乗り継ぎの待ち時間","We have a 2-hour layover."),
+    V("av5","airport","security check","保安検査","Security check took a long time."),
+    V("av6","airport","customs","税関","We passed through customs quickly."),
+    V("av7","airport","departure","出発","Departure is at 9am."),
+    V("av8","airport","arrival","到着","Arrival time may change."),
+    V("av9","airport","aisle seat","通路側の席","I prefer an aisle seat."),
+    V("av10","airport","carry-on","機内持ち込み手荷物","Is this bag OK as a carry-on?"),
+
+    V("tv1","transit","platform","ホーム","The train leaves from platform 3."),
+    V("tv2","transit","fare","運賃","What's the fare to the city?"),
+    V("tv3","transit","one-way","片道","One one-way ticket, please."),
+    V("tv4","transit","round trip","往復","A round trip ticket is cheaper."),
+    V("tv5","transit","transfer","乗り換え","You need to transfer at the next stop."),
+    V("tv6","transit","timetable","時刻表","Check the timetable first."),
+    V("tv7","transit","exit","出口","Which exit should I use?"),
+    V("tv8","transit","crosswalk","横断歩道","Use the crosswalk over there."),
+    V("tv9","transit","traffic jam","渋滞","We're stuck in a traffic jam."),
+    V("tv10","transit","nearby","近くの","Is there a station nearby?"),
+
+    V("hv1","hotel","reservation","予約","I made a reservation online."),
+    V("hv2","hotel","front desk","フロント","Ask at the front desk."),
+    V("hv3","hotel","key card","カードキー","My key card isn't working."),
+    V("hv4","hotel","elevator","エレベーター","The elevator is around the corner."),
+    V("hv5","hotel","checkout","チェックアウト","Checkout is at 11am."),
+    V("hv6","hotel","wake-up call","モーニングコール","Could I get a wake-up call?"),
+    V("hv7","hotel","laundry","洗濯","Is there a laundry service?"),
+    V("hv8","hotel","view","眺め","This room has a nice view."),
+    V("hv9","hotel","vacancy","空室","Do you have any vacancy tonight?"),
+    V("hv10","hotel","luggage","荷物","Could someone carry my luggage?"),
+
+    V("dv1","dining","menu","メニュー","Could I have an English menu?"),
+    V("dv2","dining","appetizer","前菜","We'll start with an appetizer."),
+    V("dv3","dining","tap water","水道水","Tap water is fine, thanks."),
+    V("dv4","dining","tip","チップ","Is a tip included?"),
+    V("dv5","dining","to go","持ち帰り","Can I get this to go?"),
+    V("dv6","dining","allergy","アレルギー","I have a nut allergy."),
+    V("dv7","dining","spicy","辛い","Is this dish spicy?"),
+    V("dv8","dining","bill","会計","Could we get the bill?"),
+    V("dv9","dining","recommendation","おすすめ","What's your recommendation?"),
+    V("dv10","dining","seating","席","Is outdoor seating available?"),
+
+    V("sv1","shopping","receipt","レシート","Could I have a receipt?"),
+    V("sv2","shopping","discount","割引","Is there a discount today?"),
+    V("sv3","shopping","size","サイズ","Do you have a bigger size?"),
+    V("sv4","shopping","fitting room","試着室","Where is the fitting room?"),
+    V("sv5","shopping","cash","現金","I'll pay in cash."),
+    V("sv6","shopping","change","おつり","You gave me the wrong change."),
+    V("sv7","shopping","sold out","売り切れ","That color is sold out."),
+    V("sv8","shopping","tax-free","免税","Is this shop tax-free?"),
+    V("sv9","shopping","exchange","交換","Can I exchange this for another one?"),
+    V("sv10","shopping","price tag","値札","The price tag is missing."),
+
+    V("rv1","trouble","lost","道に迷った","I think I'm lost."),
+    V("rv2","trouble","emergency","緊急事態","This is an emergency."),
+    V("rv3","trouble","pharmacy","薬局","Is there a pharmacy nearby?"),
+    V("rv4","trouble","police station","警察署","Where is the police station?"),
+    V("rv5","trouble","embassy","大使館","I need to call my embassy."),
+    V("rv6","trouble","interpreter","通訳","Is there an interpreter available?"),
+    V("rv7","trouble","accident","事故","There was a small accident."),
+    V("rv8","trouble","stolen","盗まれた","My phone was stolen."),
+    V("rv9","trouble","hospital","病院","Please take me to a hospital."),
+    V("rv10","trouble","help","助け","I need some help, please.")
+  ];
+  var CONTENT_BY_ID = {}; CONTENT.forEach(function(c){ CONTENT_BY_ID[c.id]=c; });
+
+  var BOX_INTERVALS = [0,1,2,4,7,14,30];
+  var MASTER_BOX = 5;
+  var SESSION_SIZE = 12;
+
+  var BADGES = [
+    {id:"first", label:"はじめの一歩", icon:"flag", check:function(p){ return p.totalReviews>=1; }},
+    {id:"streak3", label:"3日つづいた", icon:"flame", check:function(p){ return p.streak>=3; }},
+    {id:"streak7", label:"1週間つづいた", icon:"flame", check:function(p){ return p.streak>=7; }},
+    {id:"streak30", label:"習慣化した", icon:"flame", check:function(p){ return p.streak>=30; }},
+    {id:"reviews100", label:"100枚クリア", icon:"stack", check:function(p){ return p.totalReviews>=100; }},
+    {id:"reviews500", label:"500枚クリア", icon:"stack", check:function(p){ return p.totalReviews>=500; }},
+    {id:"allStarted", label:"全場面に着手", icon:"grid", check:function(p){ return (p.categoriesStarted||[]).length>=6; }},
+    {id:"level5", label:"レベル5到達", icon:"star", check:function(p){ return levelForXp(p.xp)>=5; }},
+    {id:"level10", label:"レベル10到達", icon:"star", check:function(p){ return levelForXp(p.xp)>=10; }}
+  ];
+  var BADGE_ICONS = {
+    flag:'<path d="M6 21V4h13l-3 4 3 4H6"/>',
+    flame:'<path d="M12 2c1 4-4 5-4 9a4 4 0 0 0 8 0c0-1-.5-2-1-2 1 3-1 4-1 4 .5-3-2-4-2-6 0 2-2 3-2 5a3 3 0 0 0 3 3"/>',
+    stack:'<path d="M4 8l8-4 8 4-8 4-8-4Z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/>',
+    grid:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+    star:'<path d="M12 3l2.6 5.8 6.2.6-4.7 4.2 1.4 6.2L12 16.9 6.5 19.8l1.4-6.2-4.7-4.2 6.2-.6L12 3z"/>',
+    trophy:'<path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4a3 3 0 0 0 3 5"/><path d="M17 5h3a3 3 0 0 1-3 5"/><path d="M12 13v3"/><path d="M9 20h6"/>'
+  };
+
+  function levelForXp(xp){ return Math.floor(Math.sqrt(Math.max(0,xp)/40))+1; }
+  function xpFloorForLevel(lv){ return Math.pow(lv-1,2)*40; }
+  function xpInfo(xp){
+    var lv=levelForXp(xp);
+    var floor=xpFloorForLevel(lv), nextFloor=xpFloorForLevel(lv+1);
+    return {level:lv, current:xp-floor, needed:nextFloor-floor, xp:xp};
+  }
+  function todayStr(){
+    var d=new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function addDays(dateStr,n){
+    var d=new Date(dateStr+"T00:00:00");
+    d.setDate(d.getDate()+n);
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function yesterdayStr(){ return addDays(todayStr(),-1); }
+
+  // ---------- Storage abstraction (db capability, falls back to localStorage) ----------
+  var storage = { mode:"local", db:null };
+  var LS_KEYS = { profile:"tt_profile_v1", cards:"tt_cards_v1" };
+
+  function lsGetJSON(key, fallback){
+    try{ var raw=localStorage.getItem(key); return raw? JSON.parse(raw) : fallback; }catch(e){ return fallback; }
+  }
+  function lsSetJSON(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+  function defaultProfile(){
+    return { xp:0, streak:0, longestStreak:0, lastActiveDate:"", totalReviews:0, totalCorrect:0, categoriesStarted:[], badges:[], mode:"vocab" };
+  }
+  var MODE_NOTES = {
+    vocab:"まずは単語に慣れましょう。出てこなくてOKです。",
+    sentence:"単語がすらすら出るようになったら、ここへ。",
+    mixed:"単語と英作文をまぜて練習します。"
+  };
+  function kindForMode(mode){
+    if(mode==="vocab") return "v";
+    if(mode==="sentence") return "s";
+    return null;
+  }
+
+  storage.getProfile = async function(){
+    if(this.mode==="db"){
+      try{
+        var snap = await this.db.doc("profile/me").get();
+        return snap.exists ? Object.assign(defaultProfile(), snap.data()) : defaultProfile();
+      }catch(e){ return defaultProfile(); }
+    }
+    return Object.assign(defaultProfile(), lsGetJSON(LS_KEYS.profile, {}));
+  };
+  storage.saveProfile = async function(profile){
+    if(this.mode==="db"){
+      try{ await this.db.doc("profile/me").set(profile); return true; }catch(e){ return false; }
+    }
+    lsSetJSON(LS_KEYS.profile, profile); return true;
+  };
+  storage.getAllCardStates = async function(){
+    if(this.mode==="db"){
+      try{
+        var snap = await this.db.collection("cardState").get();
+        var map={};
+        snap.docs.forEach(function(d){ map[d.id]=d.data(); });
+        return map;
+      }catch(e){ return {}; }
+    }
+    return lsGetJSON(LS_KEYS.cards, {});
+  };
+  storage.saveCardState = async function(id, data){
+    if(this.mode==="db"){
+      try{ await this.db.collection("cardState").doc(id).set(data); return true; }catch(e){ return false; }
+    }
+    var all = lsGetJSON(LS_KEYS.cards, {});
+    all[id]=data;
+    lsSetJSON(LS_KEYS.cards, all);
+    return true;
+  };
+  storage.watchCardStates = function(onChange){
+    if(this.mode==="db"){
+      try{
+        return this.db.collection("cardState").onSnapshot(function(snap){
+          var map={};
+          snap.docs.forEach(function(d){ map[d.id]=d.data(); });
+          onChange(map);
+        }, function(){ /* keep last known */ });
+      }catch(e){ return function(){}; }
+    }
+    onChange(lsGetJSON(LS_KEYS.cards, {}));
+    return function(){};
+  };
+
+  // ---------- App state ----------
+  var state = {
+    view:"home",
+    profile: defaultProfile(),
+    cardStates: {},
+    session: { queue:[], index:0, correct:0, xp:0, flipped:false, category:null, active:false }
+  };
+
+  function toast(msg, iconKey){
+    var el = document.getElementById("toast");
+    el.innerHTML = (iconKey? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+BADGE_ICONS[iconKey]+'</svg>' : '') + '<span>'+msg+'</span>';
+    el.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ el.hidden = true; }, 2600);
+  }
+
+  // ---------- Due queue building ----------
+  function buildQueue(categoryFilter){
+    var today = todayStr();
+    var kind = kindForMode(state.profile.mode);
+    var due = [], fresh = [];
+    CONTENT.forEach(function(c){
+      if(categoryFilter && c.cat!==categoryFilter) return;
+      if(kind && c.kind!==kind) return;
+      var st = state.cardStates[c.id];
+      if(st){
+        if(st.dueDate <= today) due.push(c.id);
+      } else {
+        fresh.push(c.id);
+      }
+    });
+    due.sort(function(a,b){
+      return (state.cardStates[a].dueDate).localeCompare(state.cardStates[b].dueDate);
+    });
+    var queue = due.concat(fresh);
+    return queue.slice(0, SESSION_SIZE);
+  }
+  function countDue(categoryFilter){
+    var today = todayStr(); var n=0;
+    var kind = kindForMode(state.profile.mode);
+    CONTENT.forEach(function(c){
+      if(categoryFilter && c.cat!==categoryFilter) return;
+      if(kind && c.kind!==kind) return;
+      var st = state.cardStates[c.id];
+      if(!st || st.dueDate<=today) n++;
+    });
+    return n;
+  }
+
+  // ---------- Rendering ----------
+  function switchView(name){
+    state.view = name;
+    ["home","session","categories","progress"].forEach(function(v){
+      document.getElementById("view-"+v).hidden = (v!==name);
+    });
+    document.querySelectorAll(".navbtn").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-view")===name);
+    });
+    if(name==="home") renderHome();
+    if(name==="categories") renderCategories();
+    if(name==="progress") renderProgress();
+  }
+
+  function renderTopbar(){
+    document.getElementById("streak-num").textContent = state.profile.streak||0;
+    var info = xpInfo(state.profile.xp||0);
+    document.getElementById("level-num").textContent = "Lv."+info.level;
+  }
+
+  function renderModeSeg(){
+    var mode = state.profile.mode||"vocab";
+    document.querySelectorAll("#mode-seg button").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-mode")===mode);
+    });
+    document.getElementById("mode-note").textContent = MODE_NOTES[mode]||"";
+  }
+
+  function renderHome(){
+    renderModeSeg();
+    var info = xpInfo(state.profile.xp||0);
+    document.getElementById("level-label").textContent = "レベル "+info.level;
+    document.getElementById("xp-label").textContent = info.current+" / "+info.needed+" XP";
+    document.getElementById("xp-fill").style.width = Math.min(100, Math.round(100*info.current/Math.max(1,info.needed)))+"%";
+
+    var due = countDue(null);
+    var startBtn = document.getElementById("start-btn");
+    var startLabel = document.getElementById("start-label");
+    var emptyHint = document.getElementById("home-empty-hint");
+    if(due>0){
+      startLabel.textContent = "今日の分をはじめる（"+Math.min(due,SESSION_SIZE)+"枚）";
+      emptyHint.hidden = true;
+    } else {
+      startLabel.textContent = "自由練習をする";
+      emptyHint.hidden = false;
+    }
+    startBtn.onclick = function(){ startSession(null); };
+
+    var grid = document.getElementById("quickgrid");
+    grid.innerHTML = "";
+    CATS.forEach(function(cat){
+      var d = countDue(cat.code);
+      var btn = document.createElement("button");
+      btn.className = "quickcat";
+      btn.setAttribute("data-cat", cat.code);
+      btn.innerHTML = '<span class="tag"></span><span class="name">'+cat.label+'</span><span class="due mono">'+(d>0? d+"枚 該当":"お休み中")+'</span>';
+      btn.onclick = function(){ startSession(cat.code); };
+      grid.appendChild(btn);
+    });
+    renderTopbar();
+  }
+
+  function categoryTotals(catCode){
+    var total=0, mastered=0;
+    CONTENT.forEach(function(c){
+      if(c.cat!==catCode) return;
+      total++;
+      var st = state.cardStates[c.id];
+      if(st && st.box>=MASTER_BOX) mastered++;
+    });
+    return {total:total, mastered:mastered};
+  }
+
+  function ringSVG(pct, colorVar){
+    var r=16, c=2*Math.PI*r, off=c*(1-pct);
+    return '<svg width="40" height="40" viewBox="0 0 40 40">'+
+      '<circle cx="20" cy="20" r="'+r+'" fill="none" stroke="var(--surface-2)" stroke-width="5"/>'+
+      '<circle cx="20" cy="20" r="'+r+'" fill="none" stroke="'+colorVar+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 20 20)"/>'+
+      '</svg>';
+  }
+
+  function renderCategories(){
+    var list = document.getElementById("catlist");
+    list.innerHTML = "";
+    CATS.forEach(function(cat){
+      var t = categoryTotals(cat.code);
+      var pct = t.total? t.mastered/t.total : 0;
+      var due = countDue(cat.code);
+      var row = document.createElement("button");
+      row.className = "catrow";
+      row.innerHTML =
+        '<span class="ring">'+ringSVG(pct, "var(--c-"+cat.code+")")+'</span>'+
+        '<span class="info"><span class="name">'+cat.label+'</span>'+
+        '<span class="meta">'+t.mastered+' / '+t.total+' 定着 ・ 今日 '+due+'枚</span>'+
+        (pct>=1? '<span class="master-ribbon">マスター</span>' : '')+
+        '</span>';
+      row.onclick = function(){ startSession(cat.code); };
+      list.appendChild(row);
+    });
+  }
+
+  function renderProgress(){
+    document.getElementById("p-streak").textContent = state.profile.streak||0;
+    document.getElementById("p-longest").textContent = state.profile.longestStreak||0;
+    document.getElementById("p-total").textContent = state.profile.totalReviews||0;
+    var grid = document.getElementById("badge-grid");
+    grid.innerHTML = "";
+    var earned = state.profile.badges||[];
+    BADGES.forEach(function(b){
+      var got = earned.indexOf(b.id)>=0;
+      var item = document.createElement("div");
+      item.className = "badge-item"+(got? "":" locked");
+      item.innerHTML = '<span class="badge-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+BADGE_ICONS[b.icon]+'</svg></span><span class="badge-label">'+b.label+'</span>';
+      grid.appendChild(item);
+    });
+  }
+
+  // ---------- Session flow ----------
+  function startSession(categoryCode){
+    var queue = buildQueue(categoryCode);
+    if(queue.length===0){
+      // nothing due & nothing fresh in this filter: allow free review of everything in that scope
+      var kind = kindForMode(state.profile.mode);
+      var pool = CONTENT.filter(function(c){ return (!categoryCode || c.cat===categoryCode) && (!kind || c.kind===kind); }).map(function(c){ return c.id; });
+      queue = pool.sort(function(){ return Math.random()-0.5; }).slice(0, SESSION_SIZE);
+    }
+    if(queue.length===0) return;
+    state.session = { queue:queue, index:0, correct:0, xp:0, flipped:false, category:categoryCode, active:true };
+    switchView("session");
+    document.getElementById("session-summary").hidden = true;
+    document.getElementById("session-card-area").hidden = false;
+    renderCard();
+  }
+
+  function currentCard(){
+    var id = state.session.queue[state.session.index];
+    return CONTENT_BY_ID[id];
+  }
+
+  function renderCard(){
+    var s = state.session;
+    var pct = Math.round(100*s.index/s.queue.length);
+    document.getElementById("session-progress-fill").style.width = pct+"%";
+    document.getElementById("session-progress-count").textContent = s.index+"/"+s.queue.length;
+
+    var card = currentCard();
+    var cat = CAT_MAP[card.cat];
+    var flip = document.getElementById("flip-card");
+    flip.classList.remove("flipped");
+    s.flipped = false;
+    document.getElementById("answer-row").style.visibility = "hidden";
+
+    document.getElementById("front-cat-tag").textContent = cat.label;
+    document.getElementById("front-cat-tag").style.setProperty("--catclr","var(--c-"+card.cat+")");
+    document.getElementById("front-cat-tag").style.background = "var(--c-"+card.cat+")";
+    document.getElementById("front-type-tag").textContent = card.kind==="s" ? "英作文" : "単語";
+    document.getElementById("back-cat-tag").style.background = "var(--c-"+card.cat+")";
+    document.getElementById("back-cat-tag").textContent = cat.label;
+
+    var frontMain = document.getElementById("front-main");
+    var backMain = document.getElementById("back-main");
+    var backSub = document.getElementById("back-sub");
+    if(card.kind==="s"){
+      frontMain.className = "card-jp";
+      frontMain.textContent = card.jp;
+      backMain.className = "card-en";
+      backMain.textContent = card.en;
+      backSub.textContent = "";
+    } else {
+      frontMain.className = "card-en plain";
+      frontMain.textContent = card.en;
+      backMain.className = "card-jp";
+      backMain.textContent = card.jp;
+      backSub.textContent = card.ex;
+    }
+  }
+
+  function flipCurrent(){
+    var s = state.session;
+    if(s.flipped) return;
+    s.flipped = true;
+    document.getElementById("flip-card").classList.add("flipped");
+    document.getElementById("answer-row").style.visibility = "visible";
+  }
+
+  async function answerCurrent(correct){
+    var s = state.session;
+    var card = currentCard();
+    var today = todayStr();
+    var prev = state.cardStates[card.id] || {box:0, dueDate:today, reviewCount:0, correctCount:0};
+    var box = correct ? Math.min(prev.box+1, BOX_INTERVALS.length-1) : 0;
+    var due = correct ? addDays(today, BOX_INTERVALS[box]) : addDays(today,1);
+    var next = {
+      category: card.cat, box: box, dueDate: due,
+      reviewCount: (prev.reviewCount||0)+1,
+      correctCount: (prev.correctCount||0)+(correct?1:0),
+      lastReviewed: today
+    };
+    state.cardStates[card.id] = next;
+    storage.saveCardState(card.id, next);
+
+    s.correct += correct?1:0;
+    s.xp += correct?10:3;
+
+    s.index++;
+    if(s.index >= s.queue.length){
+      await finishSession();
+    } else {
+      renderCard();
+    }
+  }
+
+  async function finishSession(){
+    var s = state.session;
+    document.getElementById("session-card-area").hidden = true;
+    var summary = document.getElementById("session-summary");
+    summary.hidden = false;
+    document.getElementById("sum-correct").textContent = s.correct;
+    document.getElementById("sum-total").textContent = s.queue.length;
+    document.getElementById("sum-xp").textContent = "+"+s.xp;
+
+    var p = Object.assign(defaultProfile(), state.profile);
+    var today = todayStr();
+    p.xp = (p.xp||0) + s.xp;
+    p.totalReviews = (p.totalReviews||0) + s.queue.length;
+    p.totalCorrect = (p.totalCorrect||0) + s.correct;
+
+    if(p.lastActiveDate === today){
+      // already counted today
+    } else if(p.lastActiveDate === yesterdayStr()){
+      p.streak = (p.streak||0)+1;
+    } else {
+      p.streak = 1;
+    }
+    p.longestStreak = Math.max(p.longestStreak||0, p.streak||0);
+    p.lastActiveDate = today;
+
+    var touched = {};
+    s.queue.forEach(function(id){ touched[CONTENT_BY_ID[id].cat]=true; });
+    var startedSet = {}; (p.categoriesStarted||[]).forEach(function(c){ startedSet[c]=true; });
+    Object.keys(touched).forEach(function(c){ startedSet[c]=true; });
+    p.categoriesStarted = Object.keys(startedSet);
+
+    var newlyEarned = [];
+    var earnedSet = {}; (p.badges||[]).forEach(function(b){ earnedSet[b]=true; });
+    BADGES.forEach(function(b){
+      if(!earnedSet[b.id] && b.check(p)){ earnedSet[b.id]=true; newlyEarned.push(b); }
+    });
+    p.badges = Object.keys(earnedSet);
+
+    state.profile = p;
+    await storage.saveProfile(p);
+    renderTopbar();
+
+    if(newlyEarned.length){
+      toast("新しいバッジ: "+newlyEarned[0].label, newlyEarned[0].icon);
+    }
+  }
+
+  // ---------- Wiring ----------
+  document.getElementById("flip-card").addEventListener("click", flipCurrent);
+  document.getElementById("ans-no").addEventListener("click", function(){ answerCurrent(false); });
+  document.getElementById("ans-yes").addEventListener("click", function(){ answerCurrent(true); });
+  document.getElementById("session-back").addEventListener("click", function(){ switchView("home"); });
+  document.querySelectorAll("#mode-seg button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var mode = btn.getAttribute("data-mode");
+      if(state.profile.mode===mode) return;
+      state.profile.mode = mode;
+      storage.saveProfile(state.profile);
+      renderHome();
+      if(state.view==="categories") renderCategories();
+    });
+  });
+  document.getElementById("sum-home-btn").addEventListener("click", function(){ switchView("home"); });
+  document.getElementById("sum-more-btn").addEventListener("click", function(){ startSession(state.session.category); });
+  document.querySelectorAll(".navbtn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var v = btn.getAttribute("data-view");
+      if(v==="session"){ startSession(null); } else { switchView(v); }
+    });
+  });
+
+  // ---------- Boot ----------
+  async function init(){
+    try{
+      var db = await claude.use("db");
+      if(db){ storage.mode="db"; storage.db=db; }
+    }catch(e){}
+
+    state.profile = await storage.getProfile();
+    state.cardStates = await storage.getAllCardStates();
+    switchView(state.view||"home");
+
+    storage.watchCardStates(function(map){
+      state.cardStates = map;
+      if(state.view==="home") renderHome();
+      if(state.view==="categories") renderCategories();
+    });
+  }
+
+  function boot(initial){
+    state.view = (initial && initial.view) || "home";
+    init();
+  }
+
+  if(window.claude && window.claude.hot && window.claude.hot.snapshot){
+    window.claude.hot.snapshot(function(){
+      return { view: state.view };
+    });
+  }
+  if(window.claude && window.claude.hot && window.claude.hot.ready){
+    window.claude.hot.ready(function(data){ boot(data||{}); });
+  } else {
+    boot({});
+  }
+})();
+</script>
+
+</body></html>
