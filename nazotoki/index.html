@@ -306,7 +306,7 @@ function render(){
  } else if(view==='swap'){
   const r=RATE[rankIdx()]||0.5;
   h=head()+'<div class="card">🎬 動画 1pt＝1分<br>📱 アプリDL 100pt<br>🎁 ものを買う 1pt＝'+r+'円</div>'
-  +'<div class="card"><b>おうちの人と いっしょに 🔒</b><div class="row">'+[10,30,100].map(n=>'<button class="btn or" data-a="use" data-n="'+n+'"'+(S.pts<n?' disabled style="opacity:.4"':'')+'>'+(P&&P.confirm===n?'もう一度おす':n+'pt つかう')+'</button>').join('')+'</div></div><button class="btn sub wide" data-a="go" data-v="home">もどる</button>';
+  +'<div class="card"><b>ポイントを つかう時</b><div class="muted">入口の「⭐ ポイント」ページで、おうちの人が 記録してね。</div></div><button class="btn sub wide" data-a="go" data-v="home">もどる</button>';
  } else if(view==='log'){
   h=head()+'<div class="card">'+(S.log.length?S.log.map(l=>'<div>'+String(l.d).replace(/[<>&]/g,'')+'　'+String(l.t).replace(/[<>&]/g,'')+'　'+(Number(l.p)>0?'+':'')+Number(l.p)+'pt</div>').join(''):'まだ ないよ')+'</div><button class="btn sub wide" data-a="go" data-v="home">もどる</button>';
  } else if(view==='done'){

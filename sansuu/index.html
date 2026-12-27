@@ -1561,7 +1561,7 @@ function helpView(){
     ['🎬 動画チケットって？', [
       'れんしゅうを 1回 やりきると、動画チケットが もらえるよ（はじめは ＋15分）。',
       '山に 登って 頂上に 着くと、ボーナスの チケットも もらえるよ。',
-      '動画を 見たら、おうちの人が「保護者メニュー→チケット」で「つかう」を おして、記録してね。',
+      '動画を 見たら、おうちの人が 入口の「⭐ ポイント」ページで 記録してね。',
     ]],
     ['🏔️ 山登りって？', [
       'れんしゅうを 1回 やりきるたびに、山を 1歩 のぼるよ。',
@@ -2092,21 +2092,10 @@ function parentAddHTML(){
 function parentTicketHTML(){
   let html = '<div class="mountain-wrap">';
   html += '<div class="muted">今の チケット：<b style="color:var(--ink); font-size:16px;">'+S.tickets+' 分</b></div>';
-  html += '<div class="field" style="margin-top:12px;"><label>動画を 見た分を 引く（分）</label>'
-    + '<div class="row"><input type="number" id="use_min" placeholder="例: 15" style="flex:1;"><button class="btn orange" data-act="useTicket">見た！ つかう</button></div></div>';
-  html += '<div class="field"><label>メモ（何を 見たか・省略可）</label><input type="text" id="use_note" placeholder="例: アニメ 1話"></div>';
+  html += '<div class="muted" style="margin-top:12px;">ポイントを つかう時は、入口の「⭐ ポイント」ページで おうちの人が 記録してね。</div>';
   html += '<div class="field"><label>手動で 調整する（分・マイナスも可）</label>'
     + '<div class="row"><input type="number" id="adj_min" placeholder="例: -10 や 20" style="flex:1;"><button class="btn secondary" data-act="adjTicket" style="white-space:nowrap;">調整する</button></div></div>';
   html += '</div>';
-  html += '<div class="section"><div class="section-title"><span class="bar"></span>🎁 ポイントで こうかん</div>';
-  html += '<div class="mountain-wrap">';
-  html += '<div class="field"><label>📱 アプリを ダウンロードした</label>'
-    + '<button class="btn orange wide" data-act="useAppDl">100ポイント つかう</button></div>';
-  html += '<div class="field"><label>🎁 ものを 買った（円）</label>'
-    + '<div class="row"><input type="number" id="goods_yen" placeholder="例: 1000" style="flex:1;"><button class="btn orange" data-act="useGoods" style="white-space:nowrap;">つかう</button></div></div>';
-  html += '<div class="field"><label>なにを 買ったか（省略可）</label><input type="text" id="goods_note" placeholder="例: ぬいぐるみ"></div>';
-  html += '<div class="muted">今の レート：1pt＝'+pointValueFor(S.summits)+'円（ランク：'+rankName(S.summits)+'）</div>';
-  html += '</div></div>';
   html += '<div class="section"><div class="section-title"><span class="bar"></span>さいきんの チケット記録</div>';
   const recent = S.ledger.slice().reverse().slice(0,8);
   if(recent.length===0){ html += '<div class="muted">まだ 記録が ないよ。</div>'; }

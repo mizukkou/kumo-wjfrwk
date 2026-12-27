@@ -12,7 +12,8 @@ const KEYS = {
   kanji: ["kanji-training-v1"],
   nazotoki: ["nazotoki_state_v1"],
   typing: ["typing-yamanobori-v1"],
-  triptalk: ["tt_profile_v1", "tt_cards_v1"]
+  triptalk: ["tt_profile_v1", "tt_cards_v1"],
+  points: ["points_wallet_v1"]
 }[APPKEY];
 if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith("__")) {
   // 未設定・対象外ページでは何もしない
@@ -108,6 +109,28 @@ if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith
       applyRemote(d.keys || {});
     }, () => setPill("☁️ 同期: 接続エラー"));
     getDoc(ref).then(s => { if (!s.exists()) push(ref); });
+    if (APPKEY === "points") {
+      // ポイントページでは他の科目のクラウド記録も取り込んで合計する
+      const others = { sansuu: ["mathdrill_state_v1"], kanji: ["kanji-training-v1"], nazotoki: ["nazotoki_state_v1"], typing: ["typing-yamanobori-v1"] };
+      Promise.all(Object.keys(others).map(async a => {
+        try {
+          const os = await getDoc(doc(db, "users", user.uid, "apps", a));
+          if (!os.exists()) return "";
+          const ks = (os.data() || {}).keys || {};
+          let sig = "";
+          for (const k of others[a]) {
+            if (ks[k] !== undefined) { const v = JSON.stringify(ks[k]); sig += k + "=" + v + ";"; if (localStorage.getItem(k) !== v) rawSet.call(localStorage, k, v); }
+          }
+          return a + ":" + sig;
+        } catch (e) { return ""; }
+      })).then(sigs => {
+        const h = "sync_points_pull";
+        try {
+          const joined = sigs.join("|");
+          if (sessionStorage.getItem(h) !== joined) { sessionStorage.setItem(h, joined); location.reload(); }
+        } catch (e) {}
+      });
+    }
     setPill("☁️ 同期: ログイン中");
   }
   onAuthStateChanged(auth, user => {
