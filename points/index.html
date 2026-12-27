@@ -61,6 +61,18 @@
     <label>メモ（何を 見たか・省略可）</label>
     <input type="text" id="useMemo" placeholder="例: アニメ 1話">
     <button class="btn" id="useBtn">記録する</button>
+    <div style="margin-top:18px; border-top:1px dashed var(--line); padding-top:12px;">
+      <div style="font-weight:800;">学年の設定</div>
+      <div class="muted">今の学年：<b id="gradeNow"></b>（毎年4月1日に自動で上がります）</div>
+      <label>学年を直すとき（おうちの人用）</label>
+      <div style="display:flex; gap:8px;">
+        <select id="gradeSel" style="flex:1; font:inherit; padding:10px; border:1px solid var(--line); border-radius:10px;">
+          <option value="1">小1</option><option value="2">小2</option><option value="3">小3</option>
+          <option value="4">小4</option><option value="5">小5</option><option value="6">小6</option>
+        </select>
+        <button class="chip" id="gradeBtn" style="border-color:var(--blue); color:var(--blue);">変更する</button>
+      </div>
+    </div>
     <div class="hist" id="history" style="margin-top:12px;"></div>
   </div>
 
@@ -70,6 +82,7 @@
 <script src="../firebase-config.js"></script>
 <script src="../sync.js"></script>
 <script src="../parent-pin.js"></script>
+<script src="../grade.js"></script>
 <script>
 (function(){
   'use strict';
@@ -134,7 +147,13 @@
       render();
     });
   });
+  var gsel = document.getElementById('gradeSel');
+  function renderGrade(){ var g = window.FamilyGrade.current(); document.getElementById('gradeNow').textContent = '小'+g; gsel.value = String(g); }
+  document.getElementById('gradeBtn').addEventListener('click', function(){
+    requireParentPin().then(function(ok){ if(!ok) return; window.FamilyGrade.set(Number(gsel.value)); renderGrade(); render(); });
+  });
   window.addEventListener('focus', render);
+  renderGrade();
   render();
 })();
 </script>

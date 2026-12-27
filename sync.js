@@ -8,12 +8,12 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "
 const seg = location.pathname.split("/").filter(Boolean);
 const APPKEY = seg[seg.length - 1] || "home";
 const KEYS = {
-  sansuu: ["mathdrill_state_v1"],
-  kanji: ["kanji-training-v1"],
-  nazotoki: ["nazotoki_state_v1"],
-  typing: ["typing-yamanobori-v1"],
-  triptalk: ["tt_profile_v1", "tt_cards_v1"],
-  points: ["points_wallet_v1"]
+  sansuu: ["mathdrill_state_v1", "family_grade_v1"],
+  kanji: ["kanji-training-v1", "family_grade_v1"],
+  nazotoki: ["nazotoki_state_v1", "family_grade_v1"],
+  typing: ["typing-yamanobori-v1", "family_grade_v1"],
+  triptalk: ["tt_profile_v1", "tt_cards_v1", "family_grade_v1"],
+  points: ["points_wallet_v1", "family_grade_v1"]
 }[APPKEY];
 if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith("__")) {
   // 未設定・対象外ページでは何もしない
@@ -111,7 +111,7 @@ if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith
     getDoc(ref).then(s => { if (!s.exists()) push(ref); });
     if (APPKEY === "points") {
       // ポイントページでは他の科目のクラウド記録も取り込んで合計する
-      const others = { sansuu: ["mathdrill_state_v1"], kanji: ["kanji-training-v1"], nazotoki: ["nazotoki_state_v1"], typing: ["typing-yamanobori-v1"] };
+      const others = { sansuu: ["mathdrill_state_v1", "family_grade_v1"], kanji: ["kanji-training-v1", "family_grade_v1"], nazotoki: ["nazotoki_state_v1", "family_grade_v1"], typing: ["typing-yamanobori-v1", "family_grade_v1"] };
       Promise.all(Object.keys(others).map(async a => {
         try {
           const os = await getDoc(doc(db, "users", user.uid, "apps", a));

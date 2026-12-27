@@ -243,6 +243,7 @@ h1,h2,h3{margin:0;}
 }
 </style>
 <script src="../firebase-config.js"></script>
+<script src="../grade.js"></script>
 <script type="module" src="../sync.js"></script>
 </head>
 <body>
@@ -753,11 +754,12 @@ const STORE_KEY='mathdrill_state_v1';
 function defaultState(){
   return {
     tickets:0, step:0, summits:0,
-    sessionCounts:{mul:0,div:0,num:0,evenodd:0,multiples:0,divfrac:0,fracdec:0,fracaddsub:0,avg:0,unit:0,perunit:0,speed:0,area:0,decdiv:0},
+    graduated:{evenodd:true},
+    sessionCounts:{mul:0,div:0,num:0,evenodd:0,multiples:0,divfrac:0,fracdec:0,fracaddsub:0,avg:0,unit:0,perunit:0,speed:0,area:0,decdiv:0,fracmuldiv:0,moji:0,hi:0,en:0},
     history:[],
     ledger:[],
     badges:{},
-    custom:{mul:[],div:[],num:[],evenodd:[],multiples:[],divfrac:[],fracdec:[],fracaddsub:[],avg:[],unit:[],perunit:[],speed:[],area:[],decdiv:[]},
+    custom:{mul:[],div:[],num:[],evenodd:[],multiples:[],divfrac:[],fracdec:[],fracaddsub:[],avg:[],unit:[],perunit:[],speed:[],area:[],decdiv:[],fracmuldiv:[],moji:[],hi:[],en:[]},
     settings:{ticketPerSession:15,bonusByRank:[30,40,50,60,80,100],pin:null,soundOn:true,subjectRewards:{evenodd:{min:5,step:0.5}},
       decayAfterDays:3, decayAmount:5, decayMaxHits:5,
       pointValueChallenging:0.5, pointValueByRank:[0.6,0.75,0.9,1.0,1.2,1.5]},
@@ -772,8 +774,9 @@ function normalizeState(raw){
   // クラウドから 来た データは 書きかえ禁止（freeze）の ことが あるので、必ず コピーしてから つかう
   raw = JSON.parse(JSON.stringify(raw||{}));
   const merged = Object.assign(defaultState(), raw, {
-    sessionCounts:Object.assign({mul:0,div:0,num:0,evenodd:0,multiples:0,divfrac:0,fracdec:0,fracaddsub:0,avg:0,unit:0,perunit:0,speed:0,area:0,decdiv:0}, raw.sessionCounts||{}),
-    custom:Object.assign({mul:[],div:[],num:[],evenodd:[],multiples:[],divfrac:[],fracdec:[],fracaddsub:[],avg:[],unit:[],perunit:[],speed:[],area:[],decdiv:[]}, raw.custom||{}),
+    sessionCounts:Object.assign({mul:0,div:0,num:0,evenodd:0,multiples:0,divfrac:0,fracdec:0,fracaddsub:0,avg:0,unit:0,perunit:0,speed:0,area:0,decdiv:0,fracmuldiv:0,moji:0,hi:0,en:0}, raw.sessionCounts||{}),
+    custom:Object.assign({mul:[],div:[],num:[],evenodd:[],multiples:[],divfrac:[],fracdec:[],fracaddsub:[],avg:[],unit:[],perunit:[],speed:[],area:[],decdiv:[],fracmuldiv:[],moji:[],hi:[],en:[]}, raw.custom||{}),
+    graduated:Object.assign({evenodd:true}, raw.graduated||{}),
     badges:Object.assign({}, raw.badges||{}),
     settings:Object.assign({ticketPerSession:15,bonusByRank:[30,40,50,60,80,100],pin:null,soundOn:true,subjectRewards:{evenodd:{min:5,step:0.5}},
       decayAfterDays:3, decayAmount:5, decayMaxHits:5,
@@ -1151,26 +1154,74 @@ const MAX_ATTEMPTS = 3;
 
 /* ============ subjects meta ============ */
 const SUBJECTS = {
-  mul:{name:'かけ算', sub:'2けた × 1けた', emoji:'✖️', grad:true},
-  div:{name:'わり算', sub:'÷ 1けた', emoji:'➗', grad:true},
-  num:{name:'約数・公約数', sub:'最大公約数もあるよ', emoji:'🔢'},
-  evenodd:{name:'偶数と奇数', sub:'2で わりきれるかな？', emoji:'🎲', tag:'卒業ずみ', retired:true, grad:true},
-  multiples:{name:'倍数・公倍数', sub:'最小公倍数もあるよ', emoji:'🔁', tag:'復習'},
-  divfrac:{name:'割り算と分数', sub:'わり算を 分数で 表そう', emoji:'🍕'},
-  fracdec:{name:'分数と小数', sub:'分数⇔小数、約分も', emoji:'🔀'},
-  fracaddsub:{name:'分数のたし算・ひき算', sub:'分母がちがう分数も 通分して', emoji:'➕'},
-  avg:{name:'平均', sub:'平均を もとめよう', emoji:'📊'},
-  unit:{name:'単位', sub:'kg・g・km・m・L の かんけい', emoji:'⚖️'},
-  perunit:{name:'単位量あたり', sub:'1あたりの 大きさ・こみぐあい', emoji:'🧮'},
-  speed:{name:'速さ', sub:'速さ・道のり・時間', emoji:'🚄'},
-  area:{name:'三角形・四角形の面積', sub:'三角形・平行四辺形・台形・ひし形', emoji:'📐'},
-  decdiv:{name:'小数のわり算', sub:'わり算を 小数・分数で 表そう', emoji:'➗'},
+  mul:{name:'かけ算', sub:'2けた × 1けた', emoji:'✖️', grad:true, grade:3},
+  div:{name:'わり算', sub:'÷ 1けた', emoji:'➗', grad:true, grade:4},
+  num:{name:'約数・公約数', sub:'最大公約数もあるよ', emoji:'🔢', grade:5},
+  evenodd:{name:'偶数と奇数', sub:'2で わりきれるかな？', emoji:'🎲', grad:true, grade:5},
+  multiples:{name:'倍数・公倍数', sub:'最小公倍数もあるよ', emoji:'🔁', tag:'復習', grade:5},
+  divfrac:{name:'割り算と分数', sub:'わり算を 分数で 表そう', emoji:'🍕', grade:5},
+  fracdec:{name:'分数と小数', sub:'分数⇔小数、約分も', emoji:'🔀', grade:5},
+  fracaddsub:{name:'分数のたし算・ひき算', sub:'分母がちがう分数も 通分して', emoji:'➕', grade:5},
+  avg:{name:'平均', sub:'平均を もとめよう', emoji:'📊', grade:5},
+  unit:{name:'単位', sub:'kg・g・km・m・L の かんけい', emoji:'⚖️', grade:4},
+  perunit:{name:'単位量あたり', sub:'1あたりの 大きさ・こみぐあい', emoji:'🧮', grade:5},
+  speed:{name:'速さ', sub:'速さ・道のり・時間', emoji:'🚄', grade:5},
+  area:{name:'三角形・四角形の面積', sub:'三角形・平行四辺形・台形・ひし形', emoji:'📐', grade:5},
+  decdiv:{name:'小数のわり算', sub:'わり算を 小数・分数で 表そう', emoji:'➗', grade:5},
+  fracmuldiv:{name:'分数のかけ算・わり算', sub:'分数 × 分数、分数 ÷ 分数', emoji:'🧮', grade:6},
+  moji:{name:'文字と式', sub:'x を つかった 式の 値を もとめよう', emoji:'🔤', grade:6},
+  hi:{name:'比と比例', sub:'比の値・等しい比・比例', emoji:'⚖️', grade:6},
+  en:{name:'円の面積', sub:'円周と 面積（3.14）', emoji:'⭕', grade:6},
 };
 
 /* ============ app view state (not persisted) ============ */
 let V = { view:'home', pickSubject:null, pickLen:20, session:null, parentStage:'gate', pinInput:'', historyOpen:false, toast:null };
 
 /* ============ session generation ============ */
+function simplifyFracLocal(n, d){ const g = gcd(Math.abs(n), Math.abs(d)); return {n: n/g, d: d/g}; }
+function genFracMulDiv(){
+  const dens = [2,3,4,5,6,8];
+  const d1 = dens[randInt(0,dens.length-1)], d2 = dens[randInt(0,dens.length-1)];
+  const n1 = randInt(1, d1-1), n2 = randInt(1, d2-1);
+  if(Math.random() < 0.5){
+    const smp = simplifyFracLocal(n1*n2, d1*d2);
+    return {type:'fracMul', n1, d1, n2, d2, ansN:smp.n, ansD:smp.d};
+  }
+  const smp = simplifyFracLocal(n1*d2, d1*n2);
+  return {type:'fracDiv', n1, d1, n2, d2, ansN:smp.n, ansD:smp.d};
+}
+function genMoji(){
+  const x = randInt(2, 20);
+  const kind = randInt(0, 2);
+  if(kind === 0){ const a = randInt(2, 30); return {type:'wordNum', subj:'moji', label:'', ans: x + a, dec:false, html:'<b>x + '+a+'</b> の x が <b>'+x+'</b> のとき、式の 値は？', hint:'x に '+x+' を 入れて '+x+' + '+a+' = '+(x+a)+' だよ'}; }
+  if(kind === 1){ const a = randInt(2, 9); return {type:'wordNum', subj:'moji', label:'', ans: a * x, dec:false, html:'<b>'+a+'x</b> の x が <b>'+x+'</b> のとき、式の 値は？', hint:a+'x は '+a+' × x。'+a+' × '+x+' = '+(a*x)+' だよ'}; }
+  const a = randInt(2, 12); const ans = a * x + randInt(1, 9);
+  return {type:'wordNum', subj:'moji', label:'', ans: x, dec:false, html:'<b>'+a+'x + '+(ans - a*x)+'</b> の 値が <b>'+ans+'</b> のとき、x は？', hint:'まず '+(ans-(ans-a*x))+' を 引いて、'+a+' で わってみよう'};
+}
+function genHi(){
+  const kind = randInt(0, 2);
+  if(kind === 0){
+    const a = randInt(1, 6), b = randInt(1, 6), k = randInt(2, 6);
+    return {type:'wordNum', subj:'hi', label:'', ans: b * k, dec:false, html:'<b>'+a+' : '+b+' ＝ □ : '+(a*k)+'</b> の □ は？', hint:'前が '+k+'倍に なっているから、後ろも '+k+'倍。'+b+' × '+k+' = '+(b*k)+' だよ'};
+  }
+  if(kind === 1){
+    const a = randInt(1, 9);
+    const x = randInt(2, 12);
+    return {type:'wordNum', subj:'hi', label:'', ans: a * x, dec:false, html:'y は x に <b>比例</b>して、x が 1 のとき y は <b>'+a+'</b>。x が <b>'+x+'</b> のとき y は？', hint:'y ＝ '+a+' × x。'+a+' × '+x+' = '+(a*x)+' だよ'};
+  }
+  const a = randInt(1, 4), b = randInt(1, 4), unit = randInt(2, 8);
+  const total = (a + b) * unit * 10;
+  return {type:'wordNum', subj:'hi', label:'g', ans: b * unit * 10, dec:false, html:'砂糖と 水を <b>'+a+' : '+b+'</b> の 割合で まぜて、全部で <b>'+total+'g</b> 作ります。水は 何g？', hint:'全部の 割合は '+(a+b)+'。'+total+' ÷ '+(a+b)+' ＝ '+(unit*10)+'g が 割合 1 つ分。水は '+b+' つ分だよ'};
+}
+function genEn(){
+  const r = randInt(2, 10);
+  if(Math.random() < 0.5){
+    const ans = Math.round(2 * 3.14 * r * 100) / 100;
+    return {type:'wordNum', subj:'en', label:'cm', ans: ans, dec:true, html:'半径 <b>'+r+'cm</b> の 円の <b>円周</b>は 何cm？（円周率 3.14）', hint:'円周 ＝ 直径 × 3.14。'+(2*r)+' × 3.14 = '+ans+' だよ'};
+  }
+  const ans = Math.round(r * r * 3.14 * 100) / 100;
+  return {type:'wordNum', subj:'en', label:'cm²', ans: ans, dec:true, html:'半径 <b>'+r+'cm</b> の 円の <b>面積</b>は 何cm²？（円周率 3.14）', hint:'面積 ＝ 半径 × 半径 × 3.14。'+r+' × '+r+' × 3.14 = '+ans+' だよ'};
+}
 function genSessionProblems(subject, total){
   const list = [];
   const customPool = (S.custom[subject]||[]).slice();
@@ -1211,7 +1262,7 @@ function genSessionProblems(subject, total){
       const total = c.nums.reduce((s,v)=>s+v,0);
       list.push({type:'avgFind', nums:c.nums.slice(), ans:total/c.nums.length, custom:true});
     }
-    else if(subject==='perunit' || subject==='speed' || subject==='area' || subject==='decdiv'){
+    else if(subject==='perunit' || subject==='speed' || subject==='area' || subject==='decdiv' || subject==='moji' || subject==='hi' || subject==='en'){
       list.push({type:'wordNum', subj:subject, html:escText(c.text), label:escText(c.label||''), ans:c.ans, dec:!Number.isInteger(c.ans), hint:escText(c.hint||('こたえは '+c.ans+' だよ')), custom:true});
     }
     else if(subject==='unit'){
@@ -1292,7 +1343,16 @@ function genSessionProblems(subject, total){
   } else if(subject==='decdiv'){
     const params = decdivStageParams(S.sessionCounts.decdiv);
     for(let i=0;i<remain;i++) list.push(genDecDiv(params));
-  } else if(subject==='unit'){
+  } else if(subject==='fracmuldiv'){
+    for(let i=0;i<remain;i++) list.push(genFracMulDiv());
+  } else if(subject==='moji'){
+    for(let i=0;i<remain;i++) list.push(genMoji());
+  } else if(subject==='hi'){
+    for(let i=0;i<remain;i++) list.push(genHi());
+  } else if(subject==='en'){
+    for(let i=0;i<remain;i++) list.push(genEn());
+  }
+  else if(subject==='unit'){
     const params = unitStageParams(S.sessionCounts.unit);
     for(let i=0;i<remain;i++) list.push(genUnitConv(params));
   }
@@ -1303,8 +1363,9 @@ function genSessionProblems(subject, total){
 /* ============ helpers ============ */
 function esc(s){ return String(s); }
 function fmtDate(ts){ const d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function isGraduated(k){ return !!((S.graduated && S.graduated[k]) || (SUBJECTS[k] && SUBJECTS[k].retired)); }
 function rewardFor(subject){
-  if(SUBJECTS[subject] && SUBJECTS[subject].retired) return {min:0, step:0};
+  if(SUBJECTS[subject] && isGraduated(subject)) return {min:0, step:0};
   const o = (S.settings.subjectRewards||{})[subject] || {};
   return { min: (o.min!=null ? Number(o.min) : S.settings.ticketPerSession), step: (o.step!=null ? Number(o.step) : 1) };
 }
@@ -1401,7 +1462,8 @@ function homeView(showLen){
             +'<div class="body"><div class="t">'+meta.name+tag+badge+'</div><div class="d">'+meta.sub+'</div></div>'
             +'<div class="arrow">›</div></div>';
         };
-        const all = Object.entries(SUBJECTS).reverse();
+        const curGrade = (window.FamilyGrade ? window.FamilyGrade.current() : 9);
+        const all = Object.entries(SUBJECTS).filter(([k,m])=>!m.grade || m.grade<=curGrade).reverse();
         const active = all.filter(([k,m])=>!m.grad), grads = all.filter(([k,m])=>m.grad);
         let out = active.map(card).join('');
         if(grads.length){
@@ -1702,6 +1764,8 @@ function problemPromptHTML(p){
   if(p.type==='decimalToFrac') return '<div class="problem-main">'+p.dec+' <span style="font-size:16px; color:var(--gray); font-weight:700;">を 分数に すると？（約分した形で）</span></div>';
   if(p.type==='fracSimplify') return '<div class="problem-main">'+p.n+'/'+p.d+' <span style="font-size:16px; color:var(--gray); font-weight:700;">を 約分すると？</span></div>';
   if(p.type==='fracAdd') return '<div class="problem-main">'+p.n1+'/'+p.d1+' ＋ '+p.n2+'/'+p.d2+' <span style="font-size:16px; color:var(--gray); font-weight:700;">は？（約分した形で）</span></div>';
+  if(p.type==='fracMul') return '<div class="problem-main">'+p.n1+'/'+p.d1+' × '+p.n2+'/'+p.d2+' <span style="font-size:16px; color:var(--gray); font-weight:700;">は？（約分した形で）</span></div>';
+  if(p.type==='fracDiv') return '<div class="problem-main">'+p.n1+'/'+p.d1+' ÷ '+p.n2+'/'+p.d2+' <span style="font-size:16px; color:var(--gray); font-weight:700;">は？（約分した形で）</span></div>';
   if(p.type==='fracSub') return '<div class="problem-main">'+p.n1+'/'+p.d1+' － '+p.n2+'/'+p.d2+' <span style="font-size:16px; color:var(--gray); font-weight:700;">は？（約分した形で）</span></div>';
   if(p.type==='avgFind') return '<div class="problem-main" style="font-size:26px;">'+p.nums.join('、')+' <span style="font-size:16px; color:var(--gray); font-weight:700;">の平均は？</span></div>';
   if(p.type==='avgTotal') return '<div class="problem-main" style="font-size:20px; line-height:1.6;">'+p.cnt+p.cntUnit+'の '+p.noun+'の 平均が <span style="color:var(--orange);">'+p.mean+p.unit+'</span> でした。<br>ぜんぶの 合計は？</div>';
@@ -1766,7 +1830,7 @@ function answerAreaHTML(p, sess){
     chips += '</div>';
     return chips;
   }
-  if(p.type==='divToFrac' || p.type==='decimalToFrac' || p.type==='fracSimplify' || p.type==='mixedToImproper' || p.type==='fracAdd' || p.type==='fracSub'){
+  if(p.type==='divToFrac' || p.type==='decimalToFrac' || p.type==='fracSimplify' || p.type==='mixedToImproper' || p.type==='fracAdd' || p.type==='fracSub' || p.type==='fracMul' || p.type==='fracDiv'){
     return '<div class="answer-fields">'
       + '<div class="afield '+(sess.activeField==='q'?'active':'')+'" data-act="setField" data-f="q"><div class="lab">分子</div><div class="val">'+(sess.answers.q||'&nbsp;')+'</div></div>'
       + '<div class="afield '+(sess.activeField==='r'?'active':'')+'" data-act="setField" data-f="r"><div class="lab">分母</div><div class="val">'+(sess.answers.r||'&nbsp;')+'</div></div>'
@@ -1819,7 +1883,7 @@ function evaluateAnswer(p, sess){
   else if(p.type==='fracToDecimal'){ ok = Math.abs(Number(sess.answers.q) - p.ans) < 1e-9; if(!ok) msg = 'こたえは '+p.ans+' だよ'; }
   else if(p.type==='decimalToFrac'){ ok = Number(sess.answers.q)===p.ansN && Number(sess.answers.r)===p.ansD; if(!ok) msg = 'こたえは '+p.ansN+'/'+p.ansD+' だよ（約分した形）'; }
   else if(p.type==='fracSimplify'){ ok = Number(sess.answers.q)===p.ansN && Number(sess.answers.r)===p.ansD; if(!ok) msg = 'こたえは '+p.ansN+'/'+p.ansD+' だよ'; }
-  else if(p.type==='fracAdd' || p.type==='fracSub'){ ok = Number(sess.answers.q)===p.ansN && Number(sess.answers.r)===p.ansD; if(!ok) msg = 'こたえは '+p.ansN+'/'+p.ansD+' だよ'; }
+  else if(p.type==='fracAdd' || p.type==='fracSub' || p.type==='fracMul' || p.type==='fracDiv'){ ok = Number(sess.answers.q)===p.ansN && Number(sess.answers.r)===p.ansD; if(!ok) msg = 'こたえは '+p.ansN+'/'+p.ansD+' だよ'; }
   else if(p.type==='avgFind'){
     const v = Number(sess.answers.q);
     ok = sess.answers.q!=='' && !isNaN(v) && Math.abs(v - p.ans) < 1e-9;
@@ -2003,7 +2067,9 @@ function parentAddHTML(){
     + Object.entries(SUBJECTS).map(([k,m])=>'<option value="'+k+'" '+(subj===k?'selected':'')+'>'+m.name+'</option>').join('')
   + '</select></div>';
 
-  if(subj==='mul'){
+  if(subj==='fracmuldiv'){
+    html += '<div class="muted">この単元は カスタム問題に 対応していません（自動で 問題が つくられます）。</div>';
+  } else if(subj==='mul'){
     html += '<div class="row"><div class="field" style="flex:1;"><label>数①（2けた）</label><input type="number" id="add_a" placeholder="例: 23"></div>'
       + '<div class="field" style="flex:1;"><label>数②（1けた）</label><input type="number" id="add_b" placeholder="例: 4"></div></div>';
   } else if(subj==='div'){
@@ -2019,7 +2085,7 @@ function parentAddHTML(){
       + '<div class="field" style="flex:1;"><label>分母</label><input type="number" id="add_b" placeholder="例: 8"></div></div>';
   } else if(subj==='avg'){
     html += '<div class="field"><label>数を カンマで 区切って 入力（平均を もとめる問題）</label><input type="text" id="add_nums" placeholder="例: 70,80,90,60"></div>';
-  } else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv'){
+  } else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv' || subj==='moji' || subj==='hi' || subj==='en'){
     html += '<div class="field"><label>問題文</label><textarea id="add_text" rows="3" style="width:100%;" placeholder="例: 12m² の へやに 60人 います。1m² あたり 何人？"></textarea></div>';
     html += '<div class="row"><div class="field" style="flex:1;"><label>こたえ（数・4文字まで）</label><input type="number" step="any" id="add_ans" placeholder="例: 5"></div>'
       + '<div class="field" style="flex:1;"><label>たんい（こたえの 横に 出る）</label><input type="text" id="add_label" placeholder="例: 人"></div></div>';
@@ -2058,7 +2124,7 @@ function parentAddHTML(){
       + '<div class="field" style="flex:1;" id="add_b_wrap"><label>数②</label><input type="number" id="add_b" placeholder="例: 36"></div>'
     + '</div>';
   }
-  html += '<button class="btn wide" data-act="addCustom" data-subj="'+subj+'">追加する</button>';
+  if(subj!=='fracmuldiv') html += '<button class="btn wide" data-act="addCustom" data-subj="'+subj+'">追加する</button>';
   html += '</div>';
 
   const list = S.custom[subj]||[];
@@ -2073,7 +2139,7 @@ function parentAddHTML(){
     else if(subj==='fracdec') label = c.n+'/'+c.d+' を約分';
     else if(subj==='fracaddsub') label = c.n1+'/'+c.d1+' '+(c.op==='add'?'＋':'－')+' '+c.n2+'/'+c.d2;
     else if(subj==='avg') label = c.nums.join('、')+' の平均';
-    else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv') label = escText(String(c.text).slice(0,28)+(String(c.text).length>28?'…':''));
+    else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv' || subj==='moji' || subj==='hi' || subj==='en') label = escText(String(c.text).slice(0,28)+(String(c.text).length>28?'…':''));
     else if(subj==='unit') label = c.val+' '+c.from+' は 何 '+c.to+'？';
     else if(subj==='multiples'){
       if(c.kind==='multiples') label = c.n+' の倍数';
@@ -2112,17 +2178,19 @@ function ledgerItemHTML(le){
 
 function parentSettingsHTML(){
   let html = '<div class="mountain-wrap">';
+  html += '<div class="muted" style="margin-bottom:6px;">今の学年：小'+(window.FamilyGrade?window.FamilyGrade.current():'-')+'（学年より 上の単元は ホームに 出ません。学年の変更は 入口の「⭐ ポイント」ページで）</div>';
   html += '<div class="muted" style="margin-bottom:6px;">1回 やりきった ときの ごほうび（単元ごと）</div>';
   html += Object.entries(SUBJECTS).map(([k,m])=>{
-    if(m.retired){
+    if(isGraduated(k)){
       return '<div class="row" style="align-items:center; margin-bottom:6px;">'
         + '<div style="flex:1.3; font-size:13px; font-weight:700;">'+m.emoji+' '+m.name+'</div>'
-        + '<div class="muted" style="flex:2;">卒業ずみ（ごほうび なし）</div>'
+        + '<div class="muted" style="flex:1.4;">卒業ずみ（ごほうび なし）</div>'
+        + '<label style="font-size:12.5px;"><input type="checkbox" id="grad_'+k+'" checked> 卒業</label>'
       + '</div>';
     }
     const r = rewardFor(k);
     return '<div class="row" style="align-items:flex-end; margin-bottom:6px;">'
-      + '<div style="flex:1.3; font-size:13px; font-weight:700; padding-bottom:12px;">'+m.emoji+' '+m.name+'</div>'
+      + '<div style="flex:1.3; font-size:13px; font-weight:700; padding-bottom:12px;">'+m.emoji+' '+m.name+'<div><label style="font-size:12px; font-weight:400;"><input type="checkbox" id="grad_'+k+'"> 卒業にする</label></div></div>'
       + '<div class="field" style="flex:1;"><label>チケット（分）</label><input type="number" id="rw_min_'+k+'" min="0" value="'+r.min+'"></div>'
       + '<div class="field" style="flex:1;"><label>山登り（歩）</label><input type="number" id="rw_step_'+k+'" min="0" step="0.5" value="'+r.step+'"></div>'
     + '</div>';
@@ -2290,8 +2358,10 @@ function onAct(e){
     }
     case 'saveSettings': {
       const rewards = {};
+      S.graduated = {};
+      Object.keys(SUBJECTS).forEach(k=>{ const g = document.getElementById('grad_'+k); if(g && g.checked) S.graduated[k] = true; });
       Object.keys(SUBJECTS).forEach(k=>{
-        if(SUBJECTS[k].retired) return;
+        if(isGraduated(k)) return;
         const mi = Number(document.getElementById('rw_min_'+k).value); const st = Number(document.getElementById('rw_step_'+k).value);
         rewards[k] = {min: isNaN(mi)||mi<0 ? 15 : mi, step: isNaN(st)||st<0 ? 1 : Math.round(st*2)/2};
       });
@@ -2399,7 +2469,7 @@ function addCustomProblem(subj){
     const mean = nums.reduce((s,v)=>s+v,0)/nums.length;
     if(Math.abs(mean*10 - Math.round(mean*10)) > 1e-9){ alert('平均が 小数1けたまでで わりきれる 数に してね'); return; }
     S.custom.avg.push({nums});
-  } else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv'){
+  } else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv' || subj==='moji' || subj==='hi' || subj==='en'){
     const text = (document.getElementById('add_text').value||'').trim();
     const ansRaw = document.getElementById('add_ans').value;
     const ans = Number(ansRaw);
