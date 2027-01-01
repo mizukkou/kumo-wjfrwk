@@ -59,6 +59,13 @@ if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith
   let remoteRev = 0, lastRemoteJson = "", applying = false, pushTimer = null, started = false;
   let pendingRemote = null, pendingTimer = null; const bootedAt = Date.now();
 
+  // キーの並び順に左右されない比較用文字列化（Firestoreはマップの並びを変えて返すため、
+  // 通常の JSON.stringify 比較だと「同じ内容」でも不一致になり、開き直しが繰り返される）
+  function canon(v) {
+    if (v === null || typeof v !== "object") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+    return "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}";
+  }
   function collect() {
     const o = {};
     for (const k of KEYS) { try { const v = localStorage.getItem(k); if (v !== null) o[k] = JSON.parse(v); } catch (e) {} }
@@ -66,7 +73,7 @@ if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith
   }
   async function push(ref) {
     const data = collect();
-    const json = JSON.stringify(data);
+    const json = canon(data);
     if (json === lastRemoteJson) return;
     remoteRev += 1; lastRemoteJson = json;
     try {
@@ -75,26 +82,18 @@ if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith
     } catch (e) { setPill("☁️ 同期: 失敗（この端末には保存ずみ）"); }
   }
   function applyRemote(data) {
-    const json = JSON.stringify(data || {});
-    if (json === JSON.stringify(collect())) { lastRemoteJson = json; pendingRemote = null; return; }
-    // 練習の途中（アプリが __appBusy を立てている間）は画面を戻さない。終わってから反映する
-    if (window.__appBusy && Date.now() - bootedAt > 4000) {
-      pendingRemote = data;
-      if (!pendingTimer) pendingTimer = setInterval(() => {
-        if (!window.__appBusy && pendingRemote) { const d = pendingRemote; pendingRemote = null; applyRemote(d); }
-        if (!pendingRemote) { clearInterval(pendingTimer); pendingTimer = null; }
-      }, 3000);
-      return;
-    }
+    const json = canon(data || {});
+    if (json === canon(collect())) { lastRemoteJson = json; pendingRemote = null; return; }
+    // 起動直後（8秒以内）で練習中でない時だけ、その場で反映して開き直す。
+    // それ以外は絶対に開き直さない（他の端末の更新は、次に開いた時に取り込む）。
+    // 開いている間の開き直しは「進んでも戻る」事故の元なので、ここで断ち切る。
+    if (window.__appBusy || Date.now() - bootedAt > 8000) { pendingRemote = data; return; }
     applying = true;
     for (const k of KEYS) {
       if (data && data[k] !== undefined) rawSet.call(localStorage, k, JSON.stringify(data[k]));
       else rawRemove.call(localStorage, k);
     }
     applying = false; lastRemoteJson = json;
-    // アプリ側は読み込み済みの状態を持っているので、1回だけ開き直して反映する。
-    // 「反映済み」の印は localStorage に残す（ホーム画面アプリでは sessionStorage が
-    // リロードを跨いで残らないことがあり、無限リロードの原因になるため）
     const h = "sync_applied_" + APPKEY;
     try {
       if (localStorage.getItem(h) !== json) { rawSet.call(localStorage, h, json); location.reload(); }
@@ -116,7 +115,7 @@ if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith
       if (!snap.exists()) { push(ref); return; }
       const d = snap.data();
       remoteRev = Math.max(remoteRev, d.rev || 0);
-      if (d.origin === deviceId && JSON.stringify(d.keys || {}) === lastRemoteJson) return;
+      if (d.origin === deviceId && canon(d.keys || {}) === lastRemoteJson) return;
       setPill("☁️ 同期: ずみ " + new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }));
       applyRemote(d.keys || {});
     }, () => setPill("☁️ 同期: 接続エラー"));
@@ -139,7 +138,8 @@ if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith
         const h = "sync_points_pull";
         try {
           const joined = sigs.join("|");
-          if (localStorage.getItem(h) !== joined) { rawSet.call(localStorage, h, joined); location.reload(); }
+          // 開き直しは起動直後だけ。それ以外は次に開いた時に反映される
+          if (localStorage.getItem(h) !== joined) { rawSet.call(localStorage, h, joined); if (Date.now() - bootedAt < 8000) location.reload(); }
         } catch (e) {}
       });
     }
