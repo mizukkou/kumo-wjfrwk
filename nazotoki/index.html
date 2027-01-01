@@ -297,6 +297,7 @@ function finish(){
 }
 function wrong(){P.msg='おしい！ ✓していない ヒントや、表を もう一回 見てみよう。';render();}
 function render(){
+ window.__appBusy = (view === 'play');
  let h='';
  if(view==='home'){
   h=head()+ORDER.map(i=>LEVELS[i-1]).map(l=>'<button class="lv" data-a="start" data-i="'+l.id+'"><b>'+l.name+'</b><small>'+l.desc+'　／　'+l.pt+'pt・山 '+l.step+'歩</small></button>').join('')

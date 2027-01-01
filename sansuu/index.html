@@ -1393,7 +1393,7 @@ function mountainSVG(step, justSummit){
 
 /* ============ RENDER ============ */
 const root = document.getElementById('app');
-function render(){ root.innerHTML = viewHTML(); attach(); updateMemoVisibility(); window.scrollTo(0,0); }
+function render(){ window.__appBusy = (V.view === 'session'); root.innerHTML = viewHTML(); attach(); updateMemoVisibility(); window.scrollTo(0,0); }
 
 function viewHTML(){
   switch(V.view){

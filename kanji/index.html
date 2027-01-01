@@ -611,6 +611,7 @@ function result(){
 
 document.addEventListener('selectstart',e=>{if(screen==='practice')e.preventDefault();});
 function render(){
+  window.__appBusy = (screen === 'practice');
   window.scrollTo(0,0);
   document.body.classList.toggle('practice',screen==='practice');
   if(screen==='home')home();else if(screen==='kanji')kanjiScreen();else if(screen==='practice')practice();else result();

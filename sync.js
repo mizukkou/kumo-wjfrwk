@@ -57,6 +57,7 @@ if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith
   // ---- 同期本体 ----
   const rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
   let remoteRev = 0, lastRemoteJson = "", applying = false, pushTimer = null, started = false;
+  let pendingRemote = null, pendingTimer = null; const bootedAt = Date.now();
 
   function collect() {
     const o = {};
@@ -75,18 +76,29 @@ if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith
   }
   function applyRemote(data) {
     const json = JSON.stringify(data || {});
-    if (json === JSON.stringify(collect())) { lastRemoteJson = json; return; }
+    if (json === JSON.stringify(collect())) { lastRemoteJson = json; pendingRemote = null; return; }
+    // 練習の途中（アプリが __appBusy を立てている間）は画面を戻さない。終わってから反映する
+    if (window.__appBusy && Date.now() - bootedAt > 4000) {
+      pendingRemote = data;
+      if (!pendingTimer) pendingTimer = setInterval(() => {
+        if (!window.__appBusy && pendingRemote) { const d = pendingRemote; pendingRemote = null; applyRemote(d); }
+        if (!pendingRemote) { clearInterval(pendingTimer); pendingTimer = null; }
+      }, 3000);
+      return;
+    }
     applying = true;
     for (const k of KEYS) {
       if (data && data[k] !== undefined) rawSet.call(localStorage, k, JSON.stringify(data[k]));
       else rawRemove.call(localStorage, k);
     }
     applying = false; lastRemoteJson = json;
-    // アプリ側は読み込み済みの状態を持っているので、1回だけ開き直して反映する
-    const h = "sync_" + APPKEY;
+    // アプリ側は読み込み済みの状態を持っているので、1回だけ開き直して反映する。
+    // 「反映済み」の印は localStorage に残す（ホーム画面アプリでは sessionStorage が
+    // リロードを跨いで残らないことがあり、無限リロードの原因になるため）
+    const h = "sync_applied_" + APPKEY;
     try {
-      if (sessionStorage.getItem(h) !== json) { sessionStorage.setItem(h, json); location.reload(); }
-    } catch (e) { location.reload(); }
+      if (localStorage.getItem(h) !== json) { rawSet.call(localStorage, h, json); location.reload(); }
+    } catch (e) {}
   }
   function startSync(user) {
     if (started) return; started = true;
@@ -127,7 +139,7 @@ if (!KEYS || !window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey.startsWith
         const h = "sync_points_pull";
         try {
           const joined = sigs.join("|");
-          if (sessionStorage.getItem(h) !== joined) { sessionStorage.setItem(h, joined); location.reload(); }
+          if (localStorage.getItem(h) !== joined) { rawSet.call(localStorage, h, joined); location.reload(); }
         } catch (e) {}
       });
     }

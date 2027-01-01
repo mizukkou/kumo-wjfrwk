@@ -329,6 +329,7 @@ function placeHiker(){
 function fmt(n){ return Number.isInteger(n) ? String(n) : (Math.round(n*10)/10).toFixed(1); }
 
 function home(){
+  window.__appBusy = false;
   G = null;
   const left = STEPS_TO_SUMMIT - ST.steps;
   const seasonEnd = addMonths(ST.seasonStart, 3);
@@ -429,6 +430,7 @@ function kanaHTML(w){
   }).join('');
 }
 function renderGame(){
+  window.__appBusy = true;
   const w = curWord(); const gp = guideParts(w);
   let h = '<div class="gbar"><button class="btn alt" onclick="home()">やめる</button>'+
     '<div class="pbar"><i id="pb" style="width:'+(G.idx/WORDS_PER_RUN*100)+'%"></i></div>'+
