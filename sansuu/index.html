@@ -151,6 +151,8 @@ h1,h2,h3{margin:0;}
 .feedback.ok{background:var(--green-lt); color:var(--green);}
 .feedback.ng{background:#F8DEDE; color:var(--red);}
 .feedback.retry{background:#FCE9CE; color:#9A5B00;}
+.feedback.hint{background:#E8F1FB; color:#1D5FA6; text-align:left;}
+.feedback.skip{background:#EDEFF2; color:#5B6B7A;}
 .feedback .sub{font-weight:500; font-size:12.5px; margin-top:4px; color:var(--ink);}
 .session-actions{margin-top:16px; display:flex; gap:10px; position:sticky; bottom:calc(12px + env(safe-area-inset-bottom,0px)); z-index:80;}
 
@@ -1508,7 +1510,7 @@ function homeView(showLen){
           + [20,30].map(n=>'<div class="len-opt'+(V.pickLen===n?' sel':'')+'" data-act="setLen" data-n="'+n+'"><div class="n">'+n+'問</div><div class="l">約'+Math.round(n*0.5)+'分</div></div>').join('')
         +'</div>'
         +(V.pickSubject==='unit' ? unitTableHTML() : (FORMULAS[V.pickSubject] ? formulaBoxHTML(V.pickSubject) : ''))
-        +'<div class="muted" style="margin-bottom:14px;">1回 やりきると、動画チケット ＋'+rewardFor(V.pickSubject).min+'分 と 山登り ＋'+fmtStep(rewardFor(V.pickSubject).step)+'歩！</div>'
+        +'<div class="muted" style="margin-bottom:14px;">1回 やりきると、動画チケット 最大 ＋'+rewardFor(V.pickSubject).min+'分（正答率 8わり以上で まんがく）と 山登り ＋'+fmtStep(rewardFor(V.pickSubject).step)+'歩！</div>'
         +'<button class="btn wide" data-act="startSession">スタート！</button>'
         +'<div style="height:8px;"></div>'
         +'<button class="btn gray wide" data-act="closeSheet">やめる</button>'
@@ -1701,6 +1703,7 @@ function startSession(subject, total){
     problems:list, hasRemField,
     answers:{q:'', r:'', w:''}, selected:[], activeField:'q', checked:false, lastOk:null, lastMsg:'',
     attempts:0, retryMsg:'',
+    firstTry:0, hints:0, skips:0, hintShown:false, skippedThis:false,
   };
   V.view = 'session';
   tapLogCount = 0;
@@ -1727,18 +1730,31 @@ function sessionView(){
   html += answerAreaHTML(p, sess);
 
   if(sess.checked){
-    html += '<div class="feedback '+(sess.lastOk?'ok':'ng')+'">'
-      + (sess.lastOk ? '⭕ せいかい！' : '❌ ざんねん！')
-      + (sess.lastMsg ? '<div class="sub">'+sess.lastMsg+'</div>' : '')
-    + '</div>';
+    if(sess.skippedThis){
+      html += '<div class="feedback skip">⏭️ スキップしたよ'
+        + (sess.lastMsg ? '<div class="sub">'+sess.lastMsg+'</div>' : '')
+      + '</div>';
+    } else {
+      html += '<div class="feedback '+(sess.lastOk?'ok':'ng')+'">'
+        + (sess.lastOk ? '⭕ せいかい！' : '❌ ざんねん！')
+        + (sess.lastMsg ? '<div class="sub">'+sess.lastMsg+'</div>' : '')
+      + '</div>';
+    }
   } else if(sess.retryMsg){
     html += '<div class="feedback retry">🔁 '+sess.retryMsg+'</div>';
+  }
+  if(!sess.checked && sess.hintShown){
+    html += '<div class="feedback hint">💡 '+(p.hint || 'メモに 図や 式を 書きながら、ゆっくり 考えてみよう。')+'</div>';
   }
   html += '</div>';
 
   html += '<div class="session-actions">';
   if(!sess.checked){
     html += '<button class="btn wide" data-act="checkAnswer">こたえ合わせ</button>';
+    html += '<div style="display:flex; gap:10px; margin-top:10px;">'
+      + (sess.hintShown ? '' : '<button class="btn sub" style="flex:1;" data-act="showHint">💡 ヒント</button>')
+      + '<button class="btn sub" style="flex:1;" data-act="skipProblem">⏭️ スキップ</button>'
+    + '</div>';
   } else {
     html += '<button class="btn green wide" data-act="nextProblem">'+(sess.idx+1>=sess.total?'けっかを見る':'つぎへ')+'</button>';
   }
@@ -1923,6 +1939,7 @@ function checkAnswer(){
     sess.lastMsg = sess.attempts>0 ? '解き直しで せいかい！ えらい！' : '';
     sess.retryMsg = '';
     sess.correct++;
+    if(sess.attempts===0 && !sess.hintShown) sess.firstTry++;
     playCorrectSound();
   } else {
     sess.attempts = (sess.attempts||0) + 1;
@@ -1944,6 +1961,27 @@ function checkAnswer(){
   render();
 }
 
+function showHint(){
+  const sess = V.session; if(!sess || sess.checked || sess.hintShown) return;
+  sess.hintShown = true; sess.hints++;
+  logEvent('hint', {i:sess.idx});
+  render();
+}
+
+function skipProblem(){
+  const sess = V.session; if(!sess || sess.checked) return;
+  const p = currentProblem();
+  let msg = '';
+  try{ msg = evaluateAnswer(p, sess).msg || ''; }catch(e){}
+  if(!msg) msg = p.hint || 'こたえは おうちの人と 見直そう。';
+  sess.skips++;
+  sess.checked = true; sess.lastOk = false; sess.skippedThis = true;
+  sess.lastMsg = msg; sess.retryMsg = '';
+  logEvent('skip', {i:sess.idx});
+  closeMemoPanel();
+  render();
+}
+
 function nextProblem(){
   const sess = V.session;
   logEvent('next', {i:sess.idx, of:sess.total});
@@ -1951,6 +1989,7 @@ function nextProblem(){
   sess.idx++;
   sess.answers = {q:'', r:'', w:''}; sess.selected=[]; sess.activeField='q'; sess.checked=false; sess.lastOk=null; sess.lastMsg='';
   sess.attempts = 0; sess.retryMsg = '';
+  sess.hintShown = false; sess.skippedThis = false;
   clearMemo();
   render();
 }
@@ -1969,14 +2008,23 @@ function finishSession(){
     V.view = 'summary'; closeMemoPanel(); render();
   }
 }
+// 正答率（一発で正解した割合）でポイントを変える。8割以上で満額。
+function pointsForAccuracy(base, acc){
+  if(acc >= 0.8) return base;
+  if(acc >= 0.5) return Math.round(base * 2 / 3);
+  return Math.round(base / 3);
+}
+
 function finishSessionCore(sess){
   const sec = Math.round((Date.now()-sess.startTs)/1000);
-  S.history.push({ts:Date.now(), subject:sess.subject, total:sess.total, correct:sess.correct, sec});
+  S.history.push({ts:Date.now(), subject:sess.subject, total:sess.total, correct:sess.correct, firstTry:(sess.firstTry||0), sec});
   if(S.history.length>200) S.history = S.history.slice(-200);
   S.sessionCounts[sess.subject] = (S.sessionCounts[sess.subject]||0) + 1;
   const rw = rewardFor(sess.subject);
-  S.tickets += rw.min;
-  addLedger('earn', SUBJECTS[sess.subject].name+' れんしゅう（'+sess.total+'問, '+sess.correct+'せいかい）', rw.min);
+  const acc = sess.total ? (sess.firstTry||0) / sess.total : 0;
+  const gain = pointsForAccuracy(rw.min, acc);
+  S.tickets += gain;
+  addLedger('earn', SUBJECTS[sess.subject].name+' れんしゅう（'+sess.total+'問, 正答率 '+Math.round(acc*100)+'%）', gain);
   let summitInfo = null;
   S.step += rw.step;
   if(S.step >= 30){
@@ -1989,7 +2037,7 @@ function finishSessionCore(sess){
   const badgeEarned = checkGraduation(sess.subject);
   const streakMilestone = updateStreak();
   saveState();
-  V.session.result = {sec, ticketGain:rw.min, stepGain:rw.step, summitInfo, badgeEarned, streakMilestone};
+  V.session.result = {sec, ticketGain:gain, basePts:rw.min, acc, firstTry:(sess.firstTry||0), stepGain:rw.step, summitInfo, badgeEarned, streakMilestone};
   V.view = 'summary';
   closeMemoPanel();
   render();
@@ -2006,6 +2054,8 @@ function summaryView(){
   html += '<div class="muted">やりきった！</div>';
   html += '<div class="big">'+sess.correct+' / '+sess.total+'</div>';
   html += '<div class="muted">かかった 時間　'+fmtSec(r.sec)+'</div>';
+  html += '<div class="muted">いちどで せいかい　'+r.firstTry+' / '+sess.total+'（正答率 '+Math.round(r.acc*100)+'%）</div>';
+  if(r.ticketGain < r.basePts) html += '<div class="muted">ポイントは 正答率で けいさんしたよ（8わり以上で まんがく）</div>';
   html += '<div class="reward-row">'
     + '<div class="reward-pill"><div class="v">＋'+r.ticketGain+'分</div><div class="l">動画チケット</div></div>'
     + '<div class="reward-pill"><div class="v">＋'+fmtStep(r.stepGain)+'歩</div><div class="l">山登り</div></div>'
@@ -2297,6 +2347,8 @@ function onAct(e){
     case 'startSession': startSession(V.pickSubject, V.pickLen); break;
     case 'quitSession': quitSession(); break;
     case 'checkAnswer': checkAnswer(); break;
+    case 'showHint': showHint(); break;
+    case 'skipProblem': skipProblem(); break;
     case 'nextProblem': nextProblem(); break;
     case 'setField': V.session.activeField = el.dataset.f; render(); break;
     case 'setParity': { if(V.session.checked) break; V.session.answers.q = el.dataset.v; render(); break; }
