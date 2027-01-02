@@ -757,11 +757,11 @@ function defaultState(){
   return {
     tickets:0, step:0, summits:0,
     graduated:{evenodd:true},
-    sessionCounts:{mul:0,div:0,num:0,evenodd:0,multiples:0,divfrac:0,fracdec:0,fracaddsub:0,avg:0,unit:0,perunit:0,speed:0,area:0,decdiv:0,fracmuldiv:0,moji:0,hi:0,en:0},
+    sessionCounts:{mul:0,div:0,num:0,evenodd:0,multiples:0,divfrac:0,fracdec:0,fracaddsub:0,avg:0,unit:0,perunit:0,speed:0,area:0,kaku:0,decdiv:0,fracmuldiv:0,moji:0,hi:0,en:0},
     history:[],
     ledger:[],
     badges:{},
-    custom:{mul:[],div:[],num:[],evenodd:[],multiples:[],divfrac:[],fracdec:[],fracaddsub:[],avg:[],unit:[],perunit:[],speed:[],area:[],decdiv:[],fracmuldiv:[],moji:[],hi:[],en:[]},
+    custom:{mul:[],div:[],num:[],evenodd:[],multiples:[],divfrac:[],fracdec:[],fracaddsub:[],avg:[],unit:[],perunit:[],speed:[],area:[],kaku:[],decdiv:[],fracmuldiv:[],moji:[],hi:[],en:[]},
     settings:{ticketPerSession:15,bonusByRank:[30,40,50,60,80,100],pin:null,soundOn:true,subjectRewards:{evenodd:{min:5,step:0.5}},
       decayAfterDays:3, decayAmount:5, decayMaxHits:5,
       pointValueChallenging:0.5, pointValueByRank:[0.6,0.75,0.9,1.0,1.2,1.5]},
@@ -776,8 +776,8 @@ function normalizeState(raw){
   // クラウドから 来た データは 書きかえ禁止（freeze）の ことが あるので、必ず コピーしてから つかう
   raw = JSON.parse(JSON.stringify(raw||{}));
   const merged = Object.assign(defaultState(), raw, {
-    sessionCounts:Object.assign({mul:0,div:0,num:0,evenodd:0,multiples:0,divfrac:0,fracdec:0,fracaddsub:0,avg:0,unit:0,perunit:0,speed:0,area:0,decdiv:0,fracmuldiv:0,moji:0,hi:0,en:0}, raw.sessionCounts||{}),
-    custom:Object.assign({mul:[],div:[],num:[],evenodd:[],multiples:[],divfrac:[],fracdec:[],fracaddsub:[],avg:[],unit:[],perunit:[],speed:[],area:[],decdiv:[],fracmuldiv:[],moji:[],hi:[],en:[]}, raw.custom||{}),
+    sessionCounts:Object.assign({mul:0,div:0,num:0,evenodd:0,multiples:0,divfrac:0,fracdec:0,fracaddsub:0,avg:0,unit:0,perunit:0,speed:0,area:0,kaku:0,decdiv:0,fracmuldiv:0,moji:0,hi:0,en:0}, raw.sessionCounts||{}),
+    custom:Object.assign({mul:[],div:[],num:[],evenodd:[],multiples:[],divfrac:[],fracdec:[],fracaddsub:[],avg:[],unit:[],perunit:[],speed:[],area:[],kaku:[],decdiv:[],fracmuldiv:[],moji:[],hi:[],en:[]}, raw.custom||{}),
     graduated:Object.assign({evenodd:true}, raw.graduated||{}),
     badges:Object.assign({}, raw.badges||{}),
     settings:Object.assign({ticketPerSession:15,bonusByRank:[30,40,50,60,80,100],pin:null,soundOn:true,subjectRewards:{evenodd:{min:5,step:0.5}},
@@ -1169,6 +1169,7 @@ const SUBJECTS = {
   perunit:{name:'単位量あたり', sub:'1あたりの 大きさ・こみぐあい', emoji:'🧮', grade:5},
   speed:{name:'速さ', sub:'速さ・道のり・時間', emoji:'🚄', grade:5},
   area:{name:'三角形・四角形の面積', sub:'三角形・平行四辺形・台形・ひし形', emoji:'📐', grade:5},
+  kaku:{name:'図形の角', sub:'三角形・四角形の 角の 大きさ', emoji:'🔺', grade:5},
   decdiv:{name:'小数のわり算', sub:'わり算を 小数・分数で 表そう', emoji:'➗', grade:5},
   fracmuldiv:{name:'分数のかけ算・わり算', sub:'分数 × 分数、分数 ÷ 分数', emoji:'🧮', grade:6},
   moji:{name:'文字と式', sub:'x を つかった 式の 値を もとめよう', emoji:'🔤', grade:6},
@@ -1224,6 +1225,84 @@ function genEn(){
   const ans = Math.round(r * r * 3.14 * 100) / 100;
   return {type:'wordNum', subj:'en', label:'cm²', ans: ans, dec:true, html:'半径 <b>'+r+'cm</b> の 円の <b>面積</b>は 何cm²？（円周率 3.14）', hint:'面積 ＝ 半径 × 半径 × 3.14。'+r+' × '+r+' × 3.14 = '+ans+' だよ'};
 }
+function kakuFigure(kind, labels){
+  let g = '';
+  if(kind==='tri'){
+    g = svgPoly('40,125 240,125 110,25')
+      + svgLbl(112,52,labels[0]) + svgLbl(66,116,labels[1]) + svgLbl(212,116,labels[2]);
+  } else if(kind==='iso'){
+    g = svgPoly('140,20 45,125 235,125')
+      + svgLbl(140,52,labels[0]) + svgLbl(74,116,labels[1]) + svgLbl(206,116,labels[2]);
+  } else if(kind==='quad'){
+    g = svgPoly('60,30 215,25 245,120 35,125')
+      + svgLbl(82,54,labels[0]) + svgLbl(194,50,labels[1]) + svgLbl(216,108,labels[2]) + svgLbl(60,110,labels[3]);
+  } else if(kind==='straight'){
+    const ln = (x1,y1,x2,y2)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="stroke:var(--blue); stroke-width:2.5; stroke-linecap:round;"/>';
+    g = ln(30,100,250,100) + ln(140,100,198,28)
+      + svgLbl(92,88,labels[0]) + svgLbl(188,88,labels[1]);
+  }
+  return '<svg viewBox="0 0 280 150" role="img" '+AREA_SVG_ST+'>'+g+'</svg>';
+}
+function genKaku(){
+  const kind = weightedPick({tri:4, quad:3, iso:2, seikaku:2, sum:2, straight:2});
+  const deg = v => v+'°';
+  if(kind==='tri'){
+    let a, b;
+    do { a = randInt(6,22)*5; b = randInt(6,22)*5; } while(a+b >= 155);
+    const ans = 180 - a - b;
+    const labels = [deg(a), deg(b), '？'];
+    shuffle(labels);
+    return {type:'wordNum', subj:'kaku', label:'°', ans, dec:false,
+      html:kakuFigure('tri', labels)+'三角形の <b>？</b> の 角は 何度？',
+      hint:'三角形の 3つの 角を あわせると 180°。180 － '+a+' － '+b+' ＝ '+ans+'° だよ'};
+  }
+  if(kind==='quad'){
+    let a, b, c, ans;
+    do { a = randInt(5,14)*10; b = randInt(5,14)*10; c = randInt(5,14)*10; ans = 360 - a - b - c; } while(ans < 30 || ans > 170);
+    const labels = [deg(a), deg(b), deg(c), '？'];
+    shuffle(labels);
+    return {type:'wordNum', subj:'kaku', label:'°', ans, dec:false,
+      html:kakuFigure('quad', labels)+'四角形の <b>？</b> の 角は 何度？',
+      hint:'四角形の 4つの 角を あわせると 360°。360 － '+a+' － '+b+' － '+c+' ＝ '+ans+'° だよ'};
+  }
+  if(kind==='iso'){
+    if(Math.random() < 0.5){
+      const top = randInt(2,12)*10;
+      const ans = (180 - top) / 2;
+      return {type:'wordNum', subj:'kaku', label:'°', ans, dec:false,
+        html:kakuFigure('iso', [deg(top), '？', '？'])+'二等辺三角形の <b>？</b> の 角は 何度？（2つの ？は 同じ大きさ）',
+        hint:'二等辺三角形は 底の 2つの 角が 同じ大きさ。（180 － '+top+'）÷ 2 ＝ '+ans+'° だよ'};
+    }
+    const base = randInt(5,15)*5;
+    const ans = 180 - base*2;
+    return {type:'wordNum', subj:'kaku', label:'°', ans, dec:false,
+      html:kakuFigure('iso', ['？', deg(base), deg(base)])+'二等辺三角形の <b>？</b> の 角は 何度？',
+      hint:'180 － '+base+' × 2 ＝ '+ans+'° だよ'};
+  }
+  if(kind==='seikaku'){
+    const ns = [5,6,8,10];
+    const n = ns[randInt(0, ns.length-1)];
+    const names = {5:'正五角形',6:'正六角形',8:'正八角形',10:'正十角形'};
+    const ans = (n-2)*180/n;
+    return {type:'wordNum', subj:'kaku', label:'°', ans, dec:false,
+      html:'<b>'+names[n]+'</b> の 1つの 角は 何度？',
+      hint:'内角の 和は 180 × '+(n-2)+' ＝ '+((n-2)*180)+'°。それを '+n+' で わると '+ans+'° だよ'};
+  }
+  if(kind==='sum'){
+    const n = randInt(5,10);
+    const names = {5:'五角形',6:'六角形',7:'七角形',8:'八角形',9:'九角形',10:'十角形'};
+    const ans = (n-2)*180;
+    return {type:'wordNum', subj:'kaku', label:'°', ans, dec:false,
+      html:'<b>'+names[n]+'</b> の 内角の 和は 何度？',
+      hint:'三角形 '+(n-2)+'つ分に 分けられるから、180 × '+(n-2)+' ＝ '+ans+'° だよ'};
+  }
+  const a = randInt(5,31)*5;
+  const ans = 180 - a;
+  const labels = Math.random() < 0.5 ? [deg(a), '？'] : ['？', deg(a)];
+  return {type:'wordNum', subj:'kaku', label:'°', ans, dec:false,
+    html:kakuFigure('straight', labels)+'直線の 上の <b>？</b> の 角は 何度？',
+    hint:'直線の 角は 180°。180 － '+a+' ＝ '+ans+'° だよ'};
+}
 function genSessionProblems(subject, total){
   const list = [];
   const customPool = (S.custom[subject]||[]).slice();
@@ -1264,7 +1343,7 @@ function genSessionProblems(subject, total){
       const total = c.nums.reduce((s,v)=>s+v,0);
       list.push({type:'avgFind', nums:c.nums.slice(), ans:total/c.nums.length, custom:true});
     }
-    else if(subject==='perunit' || subject==='speed' || subject==='area' || subject==='decdiv' || subject==='moji' || subject==='hi' || subject==='en'){
+    else if(subject==='perunit' || subject==='speed' || subject==='area' || subject==='kaku' || subject==='decdiv' || subject==='moji' || subject==='hi' || subject==='en'){
       list.push({type:'wordNum', subj:subject, html:escText(c.text), label:escText(c.label||''), ans:c.ans, dec:!Number.isInteger(c.ans), hint:escText(c.hint||('こたえは '+c.ans+' だよ')), custom:true});
     }
     else if(subject==='unit'){
@@ -1345,6 +1424,8 @@ function genSessionProblems(subject, total){
   } else if(subject==='decdiv'){
     const params = decdivStageParams(S.sessionCounts.decdiv);
     for(let i=0;i<remain;i++) list.push(genDecDiv(params));
+  } else if(subject==='kaku'){
+    for(let i=0;i<remain;i++) list.push(genKaku());
   } else if(subject==='fracmuldiv'){
     for(let i=0;i<remain;i++) list.push(genFracMulDiv());
   } else if(subject==='moji'){
@@ -2135,7 +2216,7 @@ function parentAddHTML(){
       + '<div class="field" style="flex:1;"><label>分母</label><input type="number" id="add_b" placeholder="例: 8"></div></div>';
   } else if(subj==='avg'){
     html += '<div class="field"><label>数を カンマで 区切って 入力（平均を もとめる問題）</label><input type="text" id="add_nums" placeholder="例: 70,80,90,60"></div>';
-  } else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv' || subj==='moji' || subj==='hi' || subj==='en'){
+  } else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='kaku' || subj==='decdiv' || subj==='moji' || subj==='hi' || subj==='en'){
     html += '<div class="field"><label>問題文</label><textarea id="add_text" rows="3" style="width:100%;" placeholder="例: 12m² の へやに 60人 います。1m² あたり 何人？"></textarea></div>';
     html += '<div class="row"><div class="field" style="flex:1;"><label>こたえ（数・4文字まで）</label><input type="number" step="any" id="add_ans" placeholder="例: 5"></div>'
       + '<div class="field" style="flex:1;"><label>たんい（こたえの 横に 出る）</label><input type="text" id="add_label" placeholder="例: 人"></div></div>';
@@ -2189,7 +2270,7 @@ function parentAddHTML(){
     else if(subj==='fracdec') label = c.n+'/'+c.d+' を約分';
     else if(subj==='fracaddsub') label = c.n1+'/'+c.d1+' '+(c.op==='add'?'＋':'－')+' '+c.n2+'/'+c.d2;
     else if(subj==='avg') label = c.nums.join('、')+' の平均';
-    else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv' || subj==='moji' || subj==='hi' || subj==='en') label = escText(String(c.text).slice(0,28)+(String(c.text).length>28?'…':''));
+    else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='kaku' || subj==='decdiv' || subj==='moji' || subj==='hi' || subj==='en') label = escText(String(c.text).slice(0,28)+(String(c.text).length>28?'…':''));
     else if(subj==='unit') label = c.val+' '+c.from+' は 何 '+c.to+'？';
     else if(subj==='multiples'){
       if(c.kind==='multiples') label = c.n+' の倍数';
@@ -2521,7 +2602,7 @@ function addCustomProblem(subj){
     const mean = nums.reduce((s,v)=>s+v,0)/nums.length;
     if(Math.abs(mean*10 - Math.round(mean*10)) > 1e-9){ alert('平均が 小数1けたまでで わりきれる 数に してね'); return; }
     S.custom.avg.push({nums});
-  } else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='decdiv' || subj==='moji' || subj==='hi' || subj==='en'){
+  } else if(subj==='perunit' || subj==='speed' || subj==='area' || subj==='kaku' || subj==='decdiv' || subj==='moji' || subj==='hi' || subj==='en'){
     const text = (document.getElementById('add_text').value||'').trim();
     const ansRaw = document.getElementById('add_ans').value;
     const ans = Number(ansRaw);
